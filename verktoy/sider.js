@@ -196,7 +196,7 @@ function page({ title, desc, url, body, img, nav }) {
   nav = nav || 'skoene';
   return `<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
-<meta name="theme-color" content="#16201B"><meta property="og:type" content="article"><meta property="og:site_name" content="KmPris">
+<meta name="theme-color" content="#FFFFFF"><meta property="og:type" content="article"><meta property="og:site_name" content="KmPris">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="nb_NO">
 <meta property="og:image" content="${BASE}/assets/og/${img || 'kmpris'}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${iconHref}"><link rel="stylesheet" href="/assets/kmpris.css"></head><body>
