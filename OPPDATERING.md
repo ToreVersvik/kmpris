@@ -1,5 +1,11 @@
 # Ukentlig prisoppdatering av KmPris
 
+> **NY PRISMODELL 07.12.2026: Veiledende pris.** Rangeringen bruker nå veiledende (ordinær) pris fra merkenes
+> norske nettbutikker, eller ordinær pris hos norske forhandlere der merket ikke selger selv. Prisene ligger i
+> `VEIL` i `kilde/data.js`, med kilde per modell (også i `logg/veiledende-2026-12-07.json`). Modeller uten
+> verifisert veiledende pris står i `UTEN_PRIS` og er tatt ut av rangeringen til prisen er funnet.
+> Oppdater veiledende priser for hånd ved sesongskifte (vår og høst), aldri fra Prisjakt eller andre prissammenlignere.
+
 > **PAUSET 28.10.2026: Ikke hent priser fra Prisjakt.** Prisjakts brukervilkår forbyr automatisert innhenting
 > og gjenpublisering av data uten skriftlig avtale. Den planlagte prisoppdateringen er slått av. Steg 2–3 og 4
 > (prishenting og prisoppdatering) skal ikke kjøres før det finnes en lovlig priskilde (butikkenes produktfeeder via

@@ -1,11 +1,11 @@
 <!doctype html><html lang="no"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KmPris – løpesko rangert etter pris per kilometer</title>
-<meta name="description" content="KmPris rangerer nesten 200 løpesko fra over 20 merker etter hva de koster per kilometer. Laveste norske pris, egen rad for herre og dame, og en guide til å velge riktig sko.">
+<meta name="description" content="KmPris rangerer løpesko fra over 20 merker etter hva de koster per kilometer, regnet med veiledende pris og forventet levetid, og har en guide til å velge riktig sko.">
 <link rel="canonical" href="https://kmpris.no/">
 <meta name="theme-color" content="#16201B">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KmPris">
 <meta property="og:title" content="KmPris – hva koster løpeskoen per kilometer?">
-<meta property="og:description" content="Nesten 200 løpesko fra over 20 merker rangert etter pris per kilometer, med laveste norske pris.">
+<meta property="og:description" content="Løpesko fra over 20 merker rangert etter pris per kilometer, regnet med veiledende pris og forventet levetid.">
 <meta property="og:url" content="https://kmpris.no/">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:image" content="https://kmpris.no/assets/og/kmpris.png">
@@ -329,7 +329,7 @@ footer .wrap{display:flex;flex-direction:column;gap:6px;opacity:.8}
    Alt innhold om merker og modeller ligger her.
    Oppdater priser, legg til modeller eller fyll inn egne tester (ownTest) uten å røre resten av siden. */
 var SITE = {
-  updated: "26.10.2026",
+  updated: "07.12.2026",
   eurNok: { rate: "10,84", date: "25.09.2026" }
 };
 
@@ -363,7 +363,7 @@ var BRANDS = [
 var MODELS = [
   { id:"red-hare-8-pro", brand:"li-ning", name:"Red Hare 8 Pro", color:"lime", tag:"Mest allsidig",
     use:["Daglig","Tempo"], plate:false,
-    price:"ca. 1 000 kr", priceSrc:"Omregnet fra €91,95 hos Li-Ning Scandinavia 27.09.2026",
+    price:"ca. 1 700 kr", priceSrc:"Omregnet fra ordinær pris €156,95 hos Li-Ning Scandinavia (sjekket 07.12.2026, kurs 10,84)",
     shoe:{upper:"#FFFFFF",sole:"#16181C",out:"#16181C",trim:"#E3342F",lace:"#16181C"},
     short:"Responsiv allrounder. Løpere på nettet anbefaler Pro-versjonen varmt.",
     about:"Etterfølgeren til 7 Pro, med responsiv mellomsåle, lett og pustende overdel og stabil passform. Butikken beskriver den som en sko for tempo, intervaller og raske økter. Løpere på Reddit bruker den også som daglig sko til lange turer.",
@@ -377,7 +377,7 @@ var MODELS = [
     ownTest:null },
   { id:"red-hare-7-pro", brand:"li-ning", name:"Red Hare 7 Pro", color:"red", tag:"Billigst",
     use:["Daglig","Tempo"], plate:false,
-    price:"ca. 845 kr", priceSrc:"Omregnet fra €77,95 hos Li-Ning Scandinavia 27.09.2026",
+    price:"ca. 1 560 kr", priceSrc:"Omregnet fra ordinær pris €143,95 hos Li-Ning Scandinavia (sjekket 07.12.2026, kurs 10,84)",
     shoe:{upper:"#16181C",sole:"#F4F3EF",out:"#16181C",trim:"#FFFFFF",lace:"#F4F3EF"},
     short:"Lett allrounder med to skumlag. Den rimeligste veien inn i Pro-serien.",
     about:"En lett og allsidig sko. Mellomsålen har to lag: et mykt, støtdempende lag og et lettere, spenstig lag som gir fraspark. Det gjør den komfortabel på lange turer og rask nok til korte intervaller.",
@@ -391,7 +391,7 @@ var MODELS = [
     ownTest:null },
   { id:"feidian-challenge", brand:"li-ning", name:"Feidian Challenge", color:"cobalt", tag:"Karbonplate",
     use:["Tempo","Konkurranse"], plate:true,
-    price:"ca. 1 480 kr", priceSrc:"Omregnet fra €136,95 hos Li-Ning Scandinavia 27.09.2026",
+    price:"ca. 1 840 kr", priceSrc:"Omregnet fra ordinær pris €169,95 hos Li-Ning Scandinavia (sjekket 07.12.2026, kurs 10,84)",
     shoe:{upper:"#9FD3FF",sole:"#FFFFFF",out:"#16181C",trim:"#16181C",lace:"#FFFFFF"},
     short:"Treningssko med karbonplate. Den modellen entusiastene roser mest.",
     about:"Feidian betyr omtrent «løpe som lynet». Challenger, som butikken kaller Challenge, er en treningssko med karbonplate for intervaller, tempo og konkurranse. Den er mer tilgivende enn en ren konkurransesko.",
@@ -405,7 +405,7 @@ var MODELS = [
     ownTest:null },
   { id:"feidian-5-elite", brand:"li-ning", name:"Feidian 5 Elite", color:"orange", tag:"Maraton",
     use:["Konkurranse"], plate:true,
-    price:"ca. 1 930 kr", priceSrc:"Omregnet fra €177,95 hos Li-Ning Scandinavia 27.09.2026",
+    price:"ca. 1 930 kr", priceSrc:"Omregnet fra ordinær pris €177,95 hos Li-Ning Scandinavia (sjekket 07.12.2026, kurs 10,84)",
     shoe:{upper:"#2456E8",sole:"#FFFFFF",out:"#16181C",trim:"#C8F23A",lace:"#FFFFFF"},
     short:"Ren konkurransesko med fullengde T1000 karbonplate.",
     about:"Konkurranseskoen i Feidian 5-serien, laget for fart på vei. Mellomsålen er av Super LightFoam, og en fullengde T1000 karbonplate gir fraspark gjennom hele steget.",
@@ -419,7 +419,7 @@ var MODELS = [
     ownTest:null },
   { id:"xtep-airflow-2", brand:"xtep", name:"Airflow 2.0", color:"sky", tag:"Demping",
     use:["Daglig"], plate:false,
-    price:"1 999 kr", priceSrc:"Laveste pris på Prisjakt 12.10.2026",
+    price:"2 499 kr", priceSrc:"Veiledende pris hos xtep.no og Olympia Sport 07.12.2026",
     shoe:{upper:"#FFFFFF",sole:"#9FD3FF",out:"#16181C",trim:"#2456E8",lace:"#16181C"},
     short:"Dempet sko for daglige turer og mengdetrening.",
     about:"Airflow-serien er Xteps sko for mengdetrening, med vekt på demping og komfort på rolige turer.",
@@ -433,7 +433,7 @@ var MODELS = [
     ownTest:null },
   { id:"xtep-pivot-3", brand:"xtep", name:"Pivot 3.0", color:"violet", tag:"Stabilitet",
     use:["Daglig","Stabil"], plate:false,
-    price:"1 599 kr", priceSrc:"Laveste pris på Prisjakt 12.10.2026",
+    price:"1 999 kr", priceSrc:"Veiledende pris hos xtep.no og Olympia Sport 07.12.2026",
     shoe:{upper:"#7A4DF0",sole:"#FFFFFF",out:"#16181C",trim:"#C8F23A",lace:"#FFFFFF"},
     short:"Stabilitetssko med nylon- og glassfiberplate for støtte.",
     about:"Pivot 3.0 er Xteps stabilitetssko. Den kombinerer demping med en plate av nylon og glassfiber som gir et mer støttende steg.",
@@ -447,7 +447,7 @@ var MODELS = [
     ownTest:null },
   { id:"xtep-360x-3-lite", brand:"xtep", name:"360X 3.0 Lite", color:"lime", tag:"Plate i trening",
     use:["Daglig","Tempo"], plate:true,
-    price:"1 599 kr", priceSrc:"Laveste pris på Prisjakt 12.10.2026",
+    price:"1 999 kr", priceSrc:"Veiledende pris hos xtep.no og Olympia Sport 07.12.2026",
     shoe:{upper:"#9FD3FF",sole:"#FFFFFF",out:"#16181C",trim:"#E3342F",lace:"#16181C"},
     short:"Treningssko med plate av nylon og glassfiber. Rimeligere enn 360X 3.0 med karbon.",
     about:"360X-serien er Xteps platesko for vanlig trening. Standardversjonen 360X 3.0 har karbonplate, mens Lite-versjonen har en plate av nylon og glassfiber som først og fremst gir stabilitet i midtfot og hæl.",
@@ -461,7 +461,7 @@ var MODELS = [
     ownTest:null },
   { id:"xtep-260x-3", brand:"xtep", name:"260X 3.0", color:"cobalt", tag:"5 og 10 km",
     use:["Tempo","Konkurranse"], plate:true,
-    price:"2 079 kr", priceSrc:"Laveste pris på Prisjakt 12.10.2026",
+    price:"2 599 kr", priceSrc:"Veiledende pris hos xtep.no og Olympia Sport 07.12.2026",
     shoe:{upper:"#FFFFFF",sole:"#2456E8",out:"#16181C",trim:"#FF7A1A",lace:"#16181C"},
     short:"Rask og spenstig karbonsko for 5 km, 10 km og intervaller.",
     about:"En karbonplatesko med PEBA-basert skum i mellomsålen. RTINGS beskriver den som svært effektiv i høy fart, men med demping som ikke holder på lange distanser.",
@@ -475,7 +475,7 @@ var MODELS = [
     ownTest:null },
   { id:"xtep-160x-7-pro", brand:"xtep", name:"160X 7.0 Pro", color:"orange", tag:"Maraton",
     use:["Konkurranse"], plate:true,
-    price:"2 236 kr", priceSrc:"Laveste pris på Prisjakt 12.10.2026",
+    price:"3 699 kr", priceSrc:"Veiledende pris hos xtep.no og Olympia Sport 07.12.2026",
     shoe:{upper:"#FF7A1A",sole:"#FFFFFF",out:"#16181C",trim:"#16181C",lace:"#FFFFFF"},
     short:"Xteps konkurransesko. Fast og kraftig, fra 5 km til maraton.",
     about:"Xteps rendyrkede konkurransesko med karbonplate. RTINGS gir den 8,2 av 10 for maratonløp og beskriver den som fast og svært fremdrivende.",
@@ -498,10 +498,10 @@ var LIFE = {
   terreng: { km:550, range:"400–700 km", label:"Terrengsko" }
 };
 var LIFE_SOURCES = [["Rundida, Shoe Mileage Tracker","https://rundida.com/tools/shoe-mileage/"],["Swift Running, levetid for karbonsko","https://www.swift-running.com/blogs/articles/how-long-do-carbon-plate-running-shoes-last-lifespan-tips"],["Philotimo Running Coach, asfalt mot terreng","https://www.philotimorunningcoach.ca/blog/when-is-the-right-time-to-change-running-shoes"]];
-var PRICES_SOURCE = { name:"Prisjakt", date:"26.10.2026" };
+var PRICES_SOURCE = { name:"veiledende pris", date:"07.12.2026" };
 
 /* Alle sko i rangeringen. Felter: merke, modell, skotype, kjønn (H herre, D dame, U unisex, X ikke oppgitt),
-   laveste pris i kr, Prisjakt-produkt-id, egen side (id i MODELS), omregnet pris (1 = omregnet fra euro). */
+   opprinnelig Prisjakt-pris (brukes ikke lenger, se VEIL under), Prisjakt-produkt-id, egen side (id i MODELS), omregnet pris (1 = omregnet fra euro). */
 var SHOES_RAW = [
 ["Adidas", "Adizero Adios 9", "konk", "D", 989, "13882658", "", 0],
 ["Adidas", "Adizero Adios 9", "konk", "H", 1038, "13882647", "", 0],
@@ -830,7 +830,166 @@ var SHOES_RAW = [
 ["Saucony", "Endorphin Speed 4", "tempo", "H", 1249, "13029477", "", 0],
 ["Saucony", "Endorphin Speed 4", "tempo", "D", 1125, "13029806", "", 0]
 ];
-var SHOES = SHOES_RAW.map(function(r,i){ return { i:i, brand:r[0], name:r[1], cat:r[2], g:r[3], nok:r[4], pj:r[5], detail:r[6], approx:!!r[7] }; });
+// Veiledende pris (ordinær pris, ikke tilbud) per modell, hentet 07.12.2026 fra merkenes norske
+// nettbutikker eller, der merket ikke selger selv, ordinær pris hos norske forhandlere.
+// Modeller uten verifisert veiledende pris er tatt ut av rangeringen til prisen er funnet.
+var VEIL = {
+  "Adidas|Adizero Adios 9": [1649, "adidas.no"],
+  "Adidas|Adizero Adios Pro 4": [2999, "adidas.no"],
+  "Adidas|Adizero Adios Pro 5": [3099, "adidas.no"],
+  "Adidas|Adizero Boston 13": [1849, "adidas.no"],
+  "Adidas|Adizero Evo SL": [1749, "adidas.no"],
+  "Adidas|Adizero SL 2": [1549, "adidas.no"],
+  "Adidas|Supernova Prima 3": [1949, "adidas.no"],
+  "Adidas|Supernova Rise 3": [1749, "adidas.no"],
+  "Adidas|Supernova Stride 2": [1349, "adidas.no"],
+  "Adidas|Terrex Agravic 4": [1649, "adidas.no"],
+  "Adidas|Terrex Agravic Speed 2": [1849, "adidas.no"],
+  "Adidas|Terrex Agravic Speed Ultra 2": [2799, "adidas.no"],
+  "Altra|Escalante 5": [1699, "norske forhandlere"],
+  "Altra|FWD Via 2": [2199, "norske forhandlere"],
+  "Altra|Lone Peak 9+": [1799, "norske forhandlere"],
+  "Altra|Paradigm 7": [2149, "norske forhandlere"],
+  "Altra|Vanish Carbon 3": [2799, "norske forhandlere"],
+  "Asics|Dynablast 6": [1500, "asics.com/no"],
+  "Asics|Fuji Lite 7": [1600, "asics.com/no"],
+  "Asics|Fujispeed 4": [2100, "asics.com/no"],
+  "Asics|GT-1000 15": [1500, "asics.com/no"],
+  "Asics|GT-2000 15": [1800, "asics.com/no"],
+  "Asics|Gel-Cumulus 28": [1800, "asics.com/no"],
+  "Asics|Gel-Kayano 33": [2300, "asics.com/no"],
+  "Asics|Gel-Nimbus 28": [2300, "asics.com/no"],
+  "Asics|Gel-Pulse 17": [1300, "asics.com/no"],
+  "Asics|Gel-Trabuco 14": [1900, "asics.com/no"],
+  "Asics|Magic Speed 5": [2200, "asics.com/no"],
+  "Asics|Metaspeed Edge Tokyo": [3100, "asics.com/no"],
+  "Asics|Metaspeed Sky Tokyo": [3100, "asics.com/no"],
+  "Asics|Novablast 6": [1900, "asics.com/no"],
+  "Asics|Sonicblast 2": [2200, "asics.com/no"],
+  "Asics|Superblast 3": [2600, "asics.com/no"],
+  "Asics|Trabuco Max 5": [2100, "asics.com/no"],
+  "Brooks|Adrenaline GTS 25": [1900, "norske forhandlere"],
+  "Brooks|Caldera 8": [1799, "norske forhandlere"],
+  "Brooks|Cascadia 20": [1900, "norske forhandlere"],
+  "Brooks|Ghost 18": [1900, "norske forhandlere"],
+  "Brooks|Ghost Max 4": [1999, "norske forhandlere"],
+  "Brooks|Glycerin 23": [2200, "norske forhandlere"],
+  "Brooks|Glycerin GTS 23": [2200, "norske forhandlere"],
+  "Brooks|Glycerin Max 2": [2400, "norske forhandlere"],
+  "Brooks|Hyperion 3": [1800, "norske forhandlere"],
+  "Brooks|Hyperion Elite 6": [3300, "norske forhandlere"],
+  "Brooks|Hyperion Max 4": [2400, "norske forhandlere"],
+  "Hoka|Arahi 9": [2099, "norske forhandlere"],
+  "Hoka|Bondi 9": [2299, "norske forhandlere"],
+  "Hoka|Challenger 8": [1999, "norske forhandlere"],
+  "Hoka|Cielo X1 3.0": [3599, "norske forhandlere"],
+  "Hoka|Clifton 11": [1999, "norske forhandlere"],
+  "Hoka|Gaviota 6": [2399, "norske forhandlere"],
+  "Hoka|Mach 7": [1999, "norske forhandlere"],
+  "Hoka|Mach X 3": [2699, "norske forhandlere"],
+  "Hoka|Mafate 5": [2499, "norske forhandlere"],
+  "Hoka|Rocket X 3": [3399, "norske forhandlere"],
+  "Hoka|Skyward X 2": [3199, "norske forhandlere"],
+  "Hoka|Speedgoat 7": [2199, "norske forhandlere"],
+  "Hoka|Stinson 8": [2299, "norske forhandlere"],
+  "Hoka|Tecton X 4": [3599, "norske forhandlere"],
+  "La Sportiva|Akasha II": [2399, "norske forhandlere"],
+  "La Sportiva|Bushido III": [2849, "norske forhandlere"],
+  "La Sportiva|Mutant": [2799, "norske forhandlere"],
+  "La Sportiva|Prodigio 2": [2749, "norske forhandlere"],
+  "La Sportiva|Prodigio Max": [3099, "norske forhandlere"],
+  "Li-Ning|Feidian 5 Elite": [1930, "Li-Ning Scandinavia, ordinær europris omregnet"],
+  "Li-Ning|Feidian Challenge": [1840, "Li-Ning Scandinavia, ordinær europris omregnet"],
+  "Li-Ning|Red Hare 7 Pro": [1560, "Li-Ning Scandinavia, ordinær europris omregnet"],
+  "Li-Ning|Red Hare 8 Pro": [1700, "Li-Ning Scandinavia, ordinær europris omregnet"],
+  "Mizuno|Hyperwarp Elite": [3300, "mizuno.no"],
+  "Mizuno|Hyperwarp Pro": [3100, "mizuno.no"],
+  "Mizuno|Neo Vista 3": [2500, "mizuno.no"],
+  "Mizuno|Neo Zen 2": [2100, "mizuno.no"],
+  "Mizuno|Wave Horizon 9": [2300, "mizuno.no"],
+  "Mizuno|Wave Inspire 22": [2100, "mizuno.no"],
+  "Mizuno|Wave Mujin 11": [2100, "mizuno.no"],
+  "Mizuno|Wave Rebellion Pro 3": [3000, "mizuno.no"],
+  "Mizuno|Wave Rider 30": [2100, "mizuno.no"],
+  "New Balance|Fresh Foam X 1080 v15": [2300, "newbalance.no"],
+  "New Balance|Fresh Foam X 860 v15": [2100, "newbalance.no"],
+  "New Balance|Fresh Foam X 880 v15": [1950, "newbalance.no"],
+  "New Balance|Fresh Foam X Hierro v9": [1950, "newbalance.no"],
+  "New Balance|Fresh Foam X More v6": [2100, "newbalance.no"],
+  "New Balance|FuelCell Propel v5": [1550, "newbalance.no"],
+  "New Balance|FuelCell Rebel v5": [1950, "newbalance.no"],
+  "New Balance|FuelCell SuperComp Elite v5": [3400, "newbalance.no"],
+  "New Balance|FuelCell SuperComp Elite v6": [3450, "newbalance.no"],
+  "Nike|Alphafly 3": [3549, "nike.com/no"],
+  "Nike|Pegasus 42": [1599, "nike.com/no"],
+  "Nike|Pegasus Plus 2": [1949, "nike.com/no"],
+  "Nike|Pegasus Trail 5": [1599, "nike.com/no"],
+  "Nike|Streakfly 2": [2049, "nike.com/no"],
+  "Nike|Structure 26": [1749, "nike.com/no"],
+  "Nike|Vaporfly 4": [2999, "nike.com/no"],
+  "Nike|Vomero 18": [1849, "nike.com/no"],
+  "Nike|Vomero Plus": [2049, "nike.com/no"],
+  "Nike|Vomero Premium": [2649, "nike.com/no"],
+  "Nike|Wildhorse 10": [1749, "nike.com/no"],
+  "Nike|Winflo 12": [1249, "nike.com/no"],
+  "Nike|Zegama 2": [2049, "nike.com/no"],
+  "Nike|Zoom Fly 6": [1949, "nike.com/no"],
+  "On|Cloudboom Strike 2": [2799, "on.com/no"],
+  "On|Cloudflyer 5": [2099, "on.com/no"],
+  "On|Cloudmonster 3": [2299, "on.com/no"],
+  "On|Cloudmonster 3 Hyper": [2599, "on.com/no"],
+  "On|Cloudrunner 3": [1899, "on.com/no"],
+  "On|Cloudsurfer 2": [1999, "on.com/no"],
+  "On|Cloudsurfer Max": [2199, "on.com/no"],
+  "On|Cloudsurfer Trail 2": [1999, "on.com/no"],
+  "On|Cloudultra 3": [2299, "on.com/no"],
+  "On|Cloudvista 3": [1999, "on.com/no"],
+  "Puma|Deviate Nitro 4": [2250, "puma.com/no"],
+  "Puma|Deviate Nitro Elite 4": [3000, "puma.com/no"],
+  "Puma|Fast-R Nitro Elite 3": [3650, "puma.com/no"],
+  "Puma|Fast-Trac Nitro 4": [1700, "puma.com/no"],
+  "Puma|ForeverRun Nitro 2": [1850, "puma.com/no"],
+  "Puma|MagMax Nitro 2": [2100, "puma.com/no"],
+  "Puma|Magnify Nitro 3": [1700, "puma.com/no"],
+  "Puma|Velocity Nitro 5": [1650, "puma.com/no"],
+  "Puma|Voyage Nitro 4": [1800, "puma.com/no"],
+  "Salomon|Aero Blaze 3": [1699, "norske forhandlere"],
+  "Salomon|Aero Glide 4": [1899, "norske forhandlere"],
+  "Salomon|Genesis 2": [1900, "norske forhandlere"],
+  "Salomon|S/Lab Genesis 2": [2499, "norske forhandlere"],
+  "Salomon|S/Lab Phantasm 3": [3199, "norske forhandlere"],
+  "Salomon|Speedcross 6": [1699, "norske forhandlere"],
+  "Salomon|Ultra Flow 2": [1600, "norske forhandlere"],
+  "Salomon|Ultra Glide 4": [1799, "norske forhandlere"],
+  "Salomon|XA Pro 3D V9": [1699, "norske forhandlere"],
+  "Saucony|Endorphin Elite 3": [3799, "norske forhandlere"],
+  "Saucony|Endorphin Pro 5": [3349, "norske forhandlere"],
+  "Saucony|Endorphin Speed 4": [2499, "norske forhandlere"],
+  "Saucony|Endorphin Speed 5": [2499, "norske forhandlere"],
+  "Saucony|Endorphin Trainer": [2599, "norske forhandlere"],
+  "Saucony|Guide 19": [2000, "norske forhandlere"],
+  "Saucony|Hurricane 26": [2300, "norske forhandlere"],
+  "Saucony|Peregrine 16": [1999, "norske forhandlere"],
+  "Saucony|Ride 19": [2000, "norske forhandlere"],
+  "Saucony|Triumph 24": [2299, "norske forhandlere"],
+  "Saucony|Xodus Ultra 4": [2300, "norske forhandlere"],
+  "Topo Athletic|Atmos 2": [2300, "Löplabbet"],
+  "Topo Athletic|Specter 3": [2500, "Löplabbet"],
+  "VJ Sport|Irock 4": [2500, "vjshoes.no / Löplabbet"],
+  "VJ Sport|MAXx2": [2400, "vjshoes.no / Löplabbet"],
+  "VJ Sport|Ultra 3": [2700, "vjshoes.no / Löplabbet"],
+  "Xtep|160X 7.0 Pro": [3699, "xtep.no / Olympia Sport"],
+  "Xtep|260X 3.0": [2599, "xtep.no / Olympia Sport"],
+  "Xtep|360X 3.0 Lite": [1999, "xtep.no / Olympia Sport"],
+  "Xtep|Airflow 2.0": [2499, "xtep.no / Olympia Sport"],
+  "Xtep|Airflow 2.0 Lite": [2099, "xtep.no / Olympia Sport"],
+  "Xtep|Airflow GO": [1899, "xtep.no / Olympia Sport"],
+  "Xtep|Pivot 3.0": [1999, "xtep.no / Olympia Sport"]
+};
+var SHOES_ALL = SHOES_RAW.map(function(r){ var v=VEIL[r[0]+'|'+r[1]]; return { brand:r[0], name:r[1], cat:r[2], g:r[3], nok:v?v[0]:r[4], pj:r[5], detail:r[6], approx:!!r[7], src:v?v[1]:'', nopris:!v }; });
+var SHOES = SHOES_ALL.filter(function(s){ return !s.nopris; });
+SHOES.forEach(function(s,i){ s.i=i; });
+var UTEN_PRIS = SHOES_ALL.filter(function(s){ return s.nopris; }).map(function(s){ return s.brand+' '+s.name; }).filter(function(n,i,a){ return a.indexOf(n)===i; });
 function group(life){ return life==='stabil' ? 'daglig' : life; }
 // Justering av levetid per modell ut fra lab-test av yttersålen (RunRepeat).
 // w = slitasje i mm (lavere er bedre), t = tykkelse i mm, aw/at = snittet RunRepeat oppgir.
@@ -963,7 +1122,7 @@ function shoeHref(s){ return '/sko/'+slugOf(s)+'/'; }
 function axisRow(){
   var st=axisStep(), ticks=[], n=Math.round(AX/st);
   for(var k=0;k<=n;k++){ var t=k*st, last=k===n; var minor=!last&&(k%2===1||n-k<2&&k!==0); ticks.push('<span class="tick'+(minor?' minor':'')+'" style="left:'+pct(t)+'%">'+kr(t,st<1?1:0)+(last?' kr/km':'')+'</span>'); }
-  return '<div class="lrow axis" aria-hidden="true"><span>Plass</span><span class="r-name">Sko</span><span class="r-cat">Type</span><span class="r-price">Laveste pris</span><span class="track" style="background:none">'+ticks.join('')+'</span></div>';
+  return '<div class="lrow axis" aria-hidden="true"><span>Plass</span><span class="r-name">Sko</span><span class="r-cat">Type</span><span class="r-price">Veil. pris</span><span class="track" style="background:none">'+ticks.join('')+'</span></div>';
 }
 function row(s, opts){
   opts=opts||{};
@@ -1012,7 +1171,7 @@ function suggestHtml(none){
   if(!FORMSPREE_ID||!state.q.trim())return '';
   var q=esc(state.q.trim());
   return '<div class="suggest" id="suggest"><h3>'+(none?'Vi har ikke «'+q+'» ennå':'Fant du ikke modellen du lette etter?')+'</h3>'+
-    '<p class="small">Foreslå den, så ser vi etter den på Prisjakt ved neste oppdatering ('+nextMonday()+'). Finnes den som løpesko der, kommer den med i rangeringen.</p>'+
+    '<p class="small">Foreslå den, så legger vi den inn ved neste oppdatering når vi finner veiledende pris og levetid.</p>'+
     '<form class="qform" id="sform"><label for="sq" class="sr">Modell du vil ha med</label>'+
     '<input id="sq" class="field-input" name="modell" maxlength="80" required value="'+q+'" autocomplete="off">'+
     '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">'+
@@ -1042,7 +1201,7 @@ function home(){
   h+='<div id="ladder">'+ladderHtml()+'</div>';
   h+='<div class="legend"><span><span class="adj">lab</span> Levetid justert etter lab-test</span>'+
      Object.keys(CAT).map(function(k){return '<span><i class="sw" style="background:'+CAT[k].color+'"></i>'+CAT[k].label+'</span>';}).join('')+'</div>';
-  h+='<p class="small" style="margin-top:12px">Prisen er laveste pris på '+PRICES_SOURCE.name+' '+PRICES_SOURCE.date+', som ofte gjelder tilbud i enkelte størrelser. Li-Ning finnes ikke på Prisjakt, så de prisene er omregnet fra euro med Norges Banks kurs '+SITE.eurNok.rate+' (sjekket 27.09.2026). Vanntette (GTX), piggede og barnemodeller er ikke med. Kjønnsfilteret viser også unisexmodeller.</p>';
+  h+='<p class="small" style="margin-top:12px">Prisen er veiledende pris (ordinær pris uten tilbud) per '+PRICES_SOURCE.date+', fra merkets norske nettbutikk eller norske forhandlere. Li-Ning-prisene er omregnet fra euro med kurs '+SITE.eurNok.rate+'. I butikkene er skoene ofte billigere på tilbud. '+(UTEN_PRIS.length?UTEN_PRIS.length+' modeller er midlertidig tatt ut fordi vi ikke har funnet veiledende pris ennå.':'')+' Vanntette (GTX), piggede og barnemodeller er ikke med. Kjønnsfilteret viser også unisexmodeller.</p>';
   h+='</main>';
   h+='<section class="field" id="metode"><div class="wrap"><div class="method">'+
      '<div class="stack"><h2>Slik regner vi</h2>'+
@@ -1066,10 +1225,10 @@ function frontPage(){
      '<form class="qform" id="qform" role="search"><label for="fq" class="sr">Søk etter sko</label><input id="fq" class="field-input" type="search" placeholder="Søk etter modell" autocomplete="off"><button type="submit" class="btn">Søk</button></form>'+
      '<p class="small">Eller <a href="#skoene" data-go="reset">se hele rangeringen</a>. Usikker på hva du trenger? <a href="#velg">Svar på tre spørsmål</a>.</p>'+
      '<div class="fit"><b>Passform først, pris etterpå.</b> Den billigste skoen per kilometer er bare et kupp hvis den passer foten din og løpesteget ditt. En sko som gir gnagsår eller vondt i knærne blir dyr uansett. Finn ut hvilke sko som passer deg, og bruk KmPris til å velge den som gir mest løping for pengene. <a href="#velg">Slik velger du riktig sko</a>.</div>'+'</div>'+
-     '<div class="bib" aria-label="Billigste treningssko per kilometer"><div class="bib-top"><span>Billigst akkurat nå</span><span>Trening</span></div>'+
+     '<div class="bib" aria-label="Billigste treningssko per kilometer"><div class="bib-top"><span>Billigst per km</span><span>Trening</span></div>'+
      '<div class="bib-num">'+kr(perKm(best),2)+'<small>kr/km</small></div>'+
      '<p class="bib-foot"><a href="'+shoeHref(best)+'">'+esc(best.brand+' '+best.name)+'</a>, '+GLABEL[best.g].toLowerCase()+', '+kr(best.nok,0)+' kr</p></div></div>';
-  h+='<section class="block"><h2>Resultatlister</h2><p class="muted">De tre billigste per kilometer i hver klasse. Laveste pris på Prisjakt '+PRICES_SOURCE.date+'.</p><div class="results-grid">'+
+  h+='<section class="block"><h2>Resultatlister</h2><p class="muted">De tre billigste per kilometer i hver klasse. Veiledende pris per '+PRICES_SOURCE.date+'.</p><div class="results-grid">'+
      Object.keys(CAT).map(function(g){
        var c=CAT[g];
        return '<section><h3><i class="sw" style="background:'+c.color+'"></i>'+c.label+'</h3><table class="res"><thead><tr><th>Pl.</th><th>Sko</th><th class="n">Pris</th><th class="n">kr/km</th></tr></thead><tbody>'+
@@ -1134,7 +1293,7 @@ function modelPage(m){
      '</div>'+
      '<table class="specs">'+m.specs.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join('')+'</table>'+
      '<p class="small">'+esc(m.specNote)+'</p>'+
-     '<a class="btn" href="'+m.shop+'">'+(m.shopName==='Prisjakt'?'Se priser på Prisjakt':'Se skoen hos '+esc(m.shopName))+'</a>'+
+     '<a class="btn" href="'+m.shop+'">'+(m.shopName==='Prisjakt'?'Se dagens pris på Prisjakt':'Se skoen hos '+esc(m.shopName))+'</a>'+
      '<p class="small">Flere forhandlere under <a href="#kjop">Butikker</a>.</p>'+
      '</div></div></main>';
   return h;
@@ -1283,7 +1442,7 @@ function guidePage(){
     faq('Hva bør jeg løpe med om vinteren?','Vanlige løpesko holder på bar asfalt. På is og snø trenger du sko med pigger eller brodder. Noen løpebutikker kan skru pigger i vanlige sko.')+
     faq('Kan jeg bruke terrengsko på asfalt?','Det går, men grov såle slites raskt på asfalt og gir en mer klumpete følelse. Til blandet bruk finnes egne sko for både vei og sti.')+
     faq('Hvor mange par trenger jeg?','Ett par holder for de fleste. Løper du mye, kan to par med ulik bruk gi variasjon for kroppen og fordele slitasjen.')+
-    faq('Hvorfor er prisene lavere enn i butikken?','Vi viser laveste pris på Prisjakt. Den gjelder ofte tilbud i enkelte størrelser og farger. Sjekk alltid prisen i din størrelse.')+
+    faq('Hvorfor er prisen høyere enn i butikken?','Vi bruker veiledende pris, altså ordinær pris uten tilbud, så alle skoene sammenlignes på samme grunnlag. I butikkene er mange sko på salg. Da blir kilometerprisen lavere enn det vi viser. Bruk «Regn selv» på skosiden med prisen du finner.')+
     '</div></main>';
   return h;
 }
@@ -1300,7 +1459,7 @@ function aboutPage(){
   '<p>KmPris startet med et enkelt spørsmål: hvilke sko gir mest løping for pengene? Prislappen alene svarer ikke på det, så jeg begynte å regne pris per kilometer i stedet. Underveis oppdaget jeg hvor mye spennende som kommer fra Asia. Merker som Li-Ning og Xtep er lite kjent i Norge, men flere av modellene deres tåler fint en sammenligning med de etablerte merkene.</p>'+
   '<p style="margin-top:12px">Jeg er verken skoforhandler eller profesjonell tester. Tallene bygger på offentlige priser, uavhengige tester og en åpen metode, så du selv kan sjekke hvordan jeg har regnet. Ser du en feil, eller savner du en sko? Skriv til <a href="mailto:post@kmpris.no">post@kmpris.no</a>.</p></div>'+
   '<div class="block"><h2>Slik lages innholdet</h2><ul class="plain">'+
-  '<li>Rangeringen dekker '+MODEL_COUNT+' gjeldende modeller fra '+BRAND_LIST.length+' merker. Prisen er laveste pris på Prisjakt for herre- og damemodellen hver for seg.</li>'+
+  '<li>Rangeringen dekker '+MODEL_COUNT+' gjeldende modeller fra '+BRAND_LIST.length+' merker. Prisen er veiledende pris fra merkets norske nettbutikk eller norske forhandlere. Tilbudspriser brukes ikke, fordi de varierer fra dag til dag og fra størrelse til størrelse.</li>'+
   '<li>Kilometerprisen er pris delt på anslått levetid for skotypen. <a href="#metode">Se metoden</a>.</li>'+
   '<li>Skotypen er vår vurdering av hva modellen er laget for. Si fra hvis du mener en sko står i feil kategori.</li>'+
   '<li>«Hva testerne sier» er sammendrag av uavhengige tester og butikkinformasjon, alltid med kilde.</li>'+

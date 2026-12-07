@@ -19,7 +19,7 @@
 <label for="sp-life">Forventet levetid (km)<input id="sp-life" type="number" min="50" step="10" inputmode="numeric" required></label>
 </div>
 <label class="sp-l" for="sp-date">Kjøpt (valgfritt)<input id="sp-date" type="date" class="field-input"></label>
-<p class="small" id="sp-hint">Velger du en modell fra lista, fylles laveste pris og vår anslåtte levetid inn. Endre gjerne til det du faktisk betalte.</p>
+<p class="small" id="sp-hint">Velger du en modell fra lista, fylles veiledende pris og vår anslåtte levetid inn. Endre gjerne til det du faktisk betalte.</p>
 <div class="sp-actions"><button type="submit" class="btn" id="sp-save">Legg til</button><button type="button" class="sp-link" id="sp-cancel" hidden>Avbryt</button></div>
 </form></section>
 
@@ -94,7 +94,7 @@ var dl=$('sp-models'); dl.innerHTML=MODELS.map(function(m){return '<option value
 $('sp-model').addEventListener('change',function(){
   var m=findModel(this.value); if(!m||$('sp-id').value)return;
   if(!$('sp-price').value)$('sp-price').value=m.price; $('sp-life').value=m.life;
-  $('sp-hint').textContent='Laveste pris nå: '+kr(m.price,0)+' kr. Vår anslåtte levetid: '+m.life+' km ('+m.cat+'). Endre til det du faktisk betalte.';
+  $('sp-hint').textContent='Veiledende pris: '+kr(m.price,0)+' kr. Vår anslåtte levetid: '+m.life+' km ('+m.cat+'). Endre til det du faktisk betalte.';
 });
 
 function resetForm(){ $('sp-form').reset(); $('sp-id').value=''; $('sp-km').value=0; $('sp-form-title').textContent='Legg til sko'; $('sp-save').textContent='Legg til'; $('sp-cancel').hidden=true; }

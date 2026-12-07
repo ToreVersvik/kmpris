@@ -167,12 +167,12 @@ function pairPage(p) {
 <div class="block"><h2>Kort fortalt</h2><ul class="plain">${facts.map(f => `<li>${f}</li>`).join('')}</ul></div>
 <div class="block"><h2>Side om side</h2>
 <table class="res pair-t"><thead><tr><th></th><th class="n"><a href="/sko/${a.m.slug}/">${esc(A)}</a></th><th class="n"><a href="/sko/${b.m.slug}/">${esc(B)}</a></th></tr></thead><tbody>
-${row('Laveste pris', priceCell(a), priceCell(b))}
+${row('Veil. pris', priceCell(a), priceCell(b))}
 ${row('Pris per km', `<b>${kr(a.pk, 2)} kr</b>`, `<b>${kr(b.pk, 2)} kr</b>`)}
 ${row('Levetid (anslag)', a.km + ' km', b.km + ' km')}
 ${row('Plass i rangeringen', `${a.rank} av ${byGroup[a.g].length} ${CAT[a.g].many}`, `${b.rank} av ${byGroup[b.g].length} ${CAT[b.g].many}`)}
 ${spRows}</tbody></table>
-<p class="small">Prisene er laveste pris på Prisjakt ${esc(SITE.updated)} og gjelder ofte enkelte størrelser eller farger.${srcs ? ' Vekt, dropp, stack og demping er lab-målinger fra ' + srcs + '.' : ''}</p></div>
+<p class="small">Prisene er veiledende pris (ordinær pris uten tilbud) per ${esc(PRICES_SOURCE.date)}. I butikkene er skoene ofte billigere på tilbud.${srcs ? ' Vekt, dropp, stack og demping er lab-målinger fra ' + srcs + '.' : ''}</p></div>
 <div class="block"><h2>Hvilken skal du velge?</h2>
 <h3>Velg ${esc(A)} hvis du</h3><ul class="plain">${pros.a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <h3>Velg ${esc(B)} hvis du</h3><ul class="plain">${pros.b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -269,15 +269,15 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
 <div class="m-head"><div class="stack">
 <span class="brandline"><i class="sw" style="background:${c.color}"></i>${esc(c.label)}sko fra ${esc(m.brand)}</span>
 <h1>${esc(m.name)}</h1>
-<p class="lede">Fra ${approx ? 'ca. ' : ''}${kr(minPrice, 0)} kr. ${rows.length > 1 ? 'Egen pris for ' + rows.map(r => GLABEL[r.g].toLowerCase()).join(' og ') + '. ' : ''}${allApprox ? (res && !rich ? resText : 'Omregnet fra euro, se kilde under.') : 'Laveste pris på Prisjakt ' + esc(PRICES_SOURCE.date || SITE.updated) + '.' + (res ? ' ' + resText : '')}</p></div>
+<p class="lede">Fra ${approx ? 'ca. ' : ''}${kr(minPrice, 0)} kr. ${rows.length > 1 && new Set(rows.map(r => r.nok)).size > 1 ? 'Egen pris for ' + rows.map(r => GLABEL[r.g].toLowerCase()).join(' og ') + '. ' : ''}Veiledende pris per ${esc(PRICES_SOURCE.date)}.${allApprox ? ' Omregnet fra euro, se kilde under.' : ' I butikkene er den ofte billigere på tilbud.'}</p></div>
 <div class="bib big-km"><div class="bib-top"><span>KmPris</span><span>${rows.length > 1 ? esc(GLABEL[best.g]) : ''}</span></div>
 <div class="bib-num">${kr(perKm(best), 2)}<small>kr/km</small></div>
 <p class="bib-foot">Plass ${rank} av ${list.length} blant ${c.many}, regnet med ${km} km levetid.</p></div></div>
 
 <div class="m-grid"><div>
 <div class="block"><h2>Priser</h2>
-<table class="res"><thead><tr><th>Variant</th><th class="n">Laveste pris</th><th class="n">kr/km</th><th class="n">Se priser</th></tr></thead><tbody>${priceRows}</tbody></table>
-<p class="small">${allApprox ? (res && !rich ? 'Modellen finnes ikke på Prisjakt ennå, så prisen er laveste treff på ' + esc(res.kilde) + ' og kan avvike.' : (rich && rich.priceSrc ? esc(rich.priceSrc) + '. ' : '') + 'Merket finnes ikke på Prisjakt, så prisen er omregnet fra euro og kan avvike.') : 'Prisen er laveste pris på Prisjakt, som ofte gjelder enkelte størrelser eller farger.'} Sjekk alltid prisen i din størrelse.</p></div>
+<table class="res"><thead><tr><th>Variant</th><th class="n">Veiledende</th><th class="n">kr/km</th><th class="n">Dagens pris</th></tr></thead><tbody>${priceRows}</tbody></table>
+<p class="small">${allApprox ? (rich && rich.priceSrc ? esc(rich.priceSrc) + '. ' : '') + 'Prisen er omregnet fra euro og kan avvike.' : 'Veiledende pris (ordinær pris uten tilbud) fra ' + esc(rows[0].src || 'norske forhandlere') + ', sjekket ' + esc(PRICES_SOURCE.date) + '.'} Finner du skoen billigere på tilbud, kan du regne ut din egen kilometerpris under.</p></div>
 <div class="block"><h2>Levetid</h2>${lifeText}
 <p class="small">Hvor lenge en sko varer, avhenger mye av vekt, underlag og løpsstil. <a href="/#metode">Les hvordan vi regner</a>.</p></div>
 ${richHtml}
@@ -321,7 +321,7 @@ p.addEventListener('input',u);k.addEventListener('input',u);})();</script>`;
   const body = `<script>window.KM_CMP=${JSON.stringify(list).replace(/</g, '\\u003c')};</script>\n` + src('sammenlign.html');
   fs.mkdirSync(path.join(root, 'sammenlign'), { recursive: true });
   fs.writeFileSync(path.join(root, 'sammenlign', 'index.html'), page({ title: 'Sammenlign løpesko: pris, levetid og pris per km | KmPris',
-    desc: 'Sammenlign 2 til 5 løpesko side om side: laveste pris, levetid, pris per kilometer og hva 1 000 km koster i hver sko.',
+    desc: 'Sammenlign 2 til 5 løpesko side om side: veiledende pris, levetid, pris per kilometer og hva 1 000 km koster i hver sko.',
     url: BASE + '/sammenlign/', body, nav: 'cmp' }));
   urls.push(BASE + '/sammenlign/');
 }

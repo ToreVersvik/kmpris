@@ -18,7 +18,7 @@ Gjelder markedsføreragenten og alle innlegg fra KmPris-kontoen.
 - Emneknagger: maks én, og bare der den passer (#løping, #løpesko).
 
 ## Fakta
-- **Prisoppdateringen er pauset fra 28.10.2026** (Prisjakts vilkår forbyr automatisk innhenting). Prisene er fra datoen i `SITE.updated`. Skriv «pris 26.10» e.l., ikke «nå», «denne uka» eller «ukens prisfall», til OPPDATERING.md sier at en lovlig priskilde er i bruk. Hent aldri noe fra Prisjakt selv.
+- **Prisene er veiledende pris (ordinær pris) fra 07.12.2026** (se `VEIL` i data.js). Skriv «veiledende pris» når du oppgir pris, ikke «nå», «denne uka», «tilbud» eller «ukens prisfall». Hent aldri noe fra Prisjakt eller andre prissammenlignere.
 - Bruk bare tall fra kmpris.no/repoet (data.js, logg/oppdatering-*.md, spesifikasjoner.json). Aldri gjett eller pynt.
 - Ikke bruk priser som er «holdt tilbake» eller «mangler pris» i oppdateringsrapporten, eller ca.-priser uten å skrive «ca.».
 - Si hvilket kjønn prisen gjelder når herre og dame har ulik pris.

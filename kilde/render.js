@@ -24,7 +24,7 @@ function shoeHref(s){ return '/sko/'+slugOf(s)+'/'; }
 function axisRow(){
   var st=axisStep(), ticks=[], n=Math.round(AX/st);
   for(var k=0;k<=n;k++){ var t=k*st, last=k===n; var minor=!last&&(k%2===1||n-k<2&&k!==0); ticks.push('<span class="tick'+(minor?' minor':'')+'" style="left:'+pct(t)+'%">'+kr(t,st<1?1:0)+(last?' kr/km':'')+'</span>'); }
-  return '<div class="lrow axis" aria-hidden="true"><span>Plass</span><span class="r-name">Sko</span><span class="r-cat">Type</span><span class="r-price">Laveste pris</span><span class="track" style="background:none">'+ticks.join('')+'</span></div>';
+  return '<div class="lrow axis" aria-hidden="true"><span>Plass</span><span class="r-name">Sko</span><span class="r-cat">Type</span><span class="r-price">Veil. pris</span><span class="track" style="background:none">'+ticks.join('')+'</span></div>';
 }
 function row(s, opts){
   opts=opts||{};
@@ -73,7 +73,7 @@ function suggestHtml(none){
   if(!FORMSPREE_ID||!state.q.trim())return '';
   var q=esc(state.q.trim());
   return '<div class="suggest" id="suggest"><h3>'+(none?'Vi har ikke «'+q+'» ennå':'Fant du ikke modellen du lette etter?')+'</h3>'+
-    '<p class="small">Foreslå den, så ser vi etter den på Prisjakt ved neste oppdatering ('+nextMonday()+'). Finnes den som løpesko der, kommer den med i rangeringen.</p>'+
+    '<p class="small">Foreslå den, så legger vi den inn ved neste oppdatering når vi finner veiledende pris og levetid.</p>'+
     '<form class="qform" id="sform"><label for="sq" class="sr">Modell du vil ha med</label>'+
     '<input id="sq" class="field-input" name="modell" maxlength="80" required value="'+q+'" autocomplete="off">'+
     '<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">'+
@@ -103,7 +103,7 @@ function home(){
   h+='<div id="ladder">'+ladderHtml()+'</div>';
   h+='<div class="legend"><span><span class="adj">lab</span> Levetid justert etter lab-test</span>'+
      Object.keys(CAT).map(function(k){return '<span><i class="sw" style="background:'+CAT[k].color+'"></i>'+CAT[k].label+'</span>';}).join('')+'</div>';
-  h+='<p class="small" style="margin-top:12px">Prisen er laveste pris på '+PRICES_SOURCE.name+' '+PRICES_SOURCE.date+', som ofte gjelder tilbud i enkelte størrelser. Li-Ning finnes ikke på Prisjakt, så de prisene er omregnet fra euro med Norges Banks kurs '+SITE.eurNok.rate+' (sjekket 27.09.2026). Vanntette (GTX), piggede og barnemodeller er ikke med. Kjønnsfilteret viser også unisexmodeller.</p>';
+  h+='<p class="small" style="margin-top:12px">Prisen er veiledende pris (ordinær pris uten tilbud) per '+PRICES_SOURCE.date+', fra merkets norske nettbutikk eller norske forhandlere. Li-Ning-prisene er omregnet fra euro med kurs '+SITE.eurNok.rate+'. I butikkene er skoene ofte billigere på tilbud. '+(UTEN_PRIS.length?UTEN_PRIS.length+' modeller er midlertidig tatt ut fordi vi ikke har funnet veiledende pris ennå.':'')+' Vanntette (GTX), piggede og barnemodeller er ikke med. Kjønnsfilteret viser også unisexmodeller.</p>';
   h+='</main>';
   h+='<section class="field" id="metode"><div class="wrap"><div class="method">'+
      '<div class="stack"><h2>Slik regner vi</h2>'+
@@ -127,10 +127,10 @@ function frontPage(){
      '<form class="qform" id="qform" role="search"><label for="fq" class="sr">Søk etter sko</label><input id="fq" class="field-input" type="search" placeholder="Søk etter modell" autocomplete="off"><button type="submit" class="btn">Søk</button></form>'+
      '<p class="small">Eller <a href="#skoene" data-go="reset">se hele rangeringen</a>. Usikker på hva du trenger? <a href="#velg">Svar på tre spørsmål</a>.</p>'+
      '<div class="fit"><b>Passform først, pris etterpå.</b> Den billigste skoen per kilometer er bare et kupp hvis den passer foten din og løpesteget ditt. En sko som gir gnagsår eller vondt i knærne blir dyr uansett. Finn ut hvilke sko som passer deg, og bruk KmPris til å velge den som gir mest løping for pengene. <a href="#velg">Slik velger du riktig sko</a>.</div>'+'</div>'+
-     '<div class="bib" aria-label="Billigste treningssko per kilometer"><div class="bib-top"><span>Billigst akkurat nå</span><span>Trening</span></div>'+
+     '<div class="bib" aria-label="Billigste treningssko per kilometer"><div class="bib-top"><span>Billigst per km</span><span>Trening</span></div>'+
      '<div class="bib-num">'+kr(perKm(best),2)+'<small>kr/km</small></div>'+
      '<p class="bib-foot"><a href="'+shoeHref(best)+'">'+esc(best.brand+' '+best.name)+'</a>, '+GLABEL[best.g].toLowerCase()+', '+kr(best.nok,0)+' kr</p></div></div>';
-  h+='<section class="block"><h2>Resultatlister</h2><p class="muted">De tre billigste per kilometer i hver klasse. Laveste pris på Prisjakt '+PRICES_SOURCE.date+'.</p><div class="results-grid">'+
+  h+='<section class="block"><h2>Resultatlister</h2><p class="muted">De tre billigste per kilometer i hver klasse. Veiledende pris per '+PRICES_SOURCE.date+'.</p><div class="results-grid">'+
      Object.keys(CAT).map(function(g){
        var c=CAT[g];
        return '<section><h3><i class="sw" style="background:'+c.color+'"></i>'+c.label+'</h3><table class="res"><thead><tr><th>Pl.</th><th>Sko</th><th class="n">Pris</th><th class="n">kr/km</th></tr></thead><tbody>'+
@@ -195,7 +195,7 @@ function modelPage(m){
      '</div>'+
      '<table class="specs">'+m.specs.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join('')+'</table>'+
      '<p class="small">'+esc(m.specNote)+'</p>'+
-     '<a class="btn" href="'+m.shop+'">'+(m.shopName==='Prisjakt'?'Se priser på Prisjakt':'Se skoen hos '+esc(m.shopName))+'</a>'+
+     '<a class="btn" href="'+m.shop+'">'+(m.shopName==='Prisjakt'?'Se dagens pris på Prisjakt':'Se skoen hos '+esc(m.shopName))+'</a>'+
      '<p class="small">Flere forhandlere under <a href="#kjop">Butikker</a>.</p>'+
      '</div></div></main>';
   return h;
@@ -344,7 +344,7 @@ function guidePage(){
     faq('Hva bør jeg løpe med om vinteren?','Vanlige løpesko holder på bar asfalt. På is og snø trenger du sko med pigger eller brodder. Noen løpebutikker kan skru pigger i vanlige sko.')+
     faq('Kan jeg bruke terrengsko på asfalt?','Det går, men grov såle slites raskt på asfalt og gir en mer klumpete følelse. Til blandet bruk finnes egne sko for både vei og sti.')+
     faq('Hvor mange par trenger jeg?','Ett par holder for de fleste. Løper du mye, kan to par med ulik bruk gi variasjon for kroppen og fordele slitasjen.')+
-    faq('Hvorfor er prisene lavere enn i butikken?','Vi viser laveste pris på Prisjakt. Den gjelder ofte tilbud i enkelte størrelser og farger. Sjekk alltid prisen i din størrelse.')+
+    faq('Hvorfor er prisen høyere enn i butikken?','Vi bruker veiledende pris, altså ordinær pris uten tilbud, så alle skoene sammenlignes på samme grunnlag. I butikkene er mange sko på salg. Da blir kilometerprisen lavere enn det vi viser. Bruk «Regn selv» på skosiden med prisen du finner.')+
     '</div></main>';
   return h;
 }
@@ -361,7 +361,7 @@ function aboutPage(){
   '<p>KmPris startet med et enkelt spørsmål: hvilke sko gir mest løping for pengene? Prislappen alene svarer ikke på det, så jeg begynte å regne pris per kilometer i stedet. Underveis oppdaget jeg hvor mye spennende som kommer fra Asia. Merker som Li-Ning og Xtep er lite kjent i Norge, men flere av modellene deres tåler fint en sammenligning med de etablerte merkene.</p>'+
   '<p style="margin-top:12px">Jeg er verken skoforhandler eller profesjonell tester. Tallene bygger på offentlige priser, uavhengige tester og en åpen metode, så du selv kan sjekke hvordan jeg har regnet. Ser du en feil, eller savner du en sko? Skriv til <a href="mailto:post@kmpris.no">post@kmpris.no</a>.</p></div>'+
   '<div class="block"><h2>Slik lages innholdet</h2><ul class="plain">'+
-  '<li>Rangeringen dekker '+MODEL_COUNT+' gjeldende modeller fra '+BRAND_LIST.length+' merker. Prisen er laveste pris på Prisjakt for herre- og damemodellen hver for seg.</li>'+
+  '<li>Rangeringen dekker '+MODEL_COUNT+' gjeldende modeller fra '+BRAND_LIST.length+' merker. Prisen er veiledende pris fra merkets norske nettbutikk eller norske forhandlere. Tilbudspriser brukes ikke, fordi de varierer fra dag til dag og fra størrelse til størrelse.</li>'+
   '<li>Kilometerprisen er pris delt på anslått levetid for skotypen. <a href="#metode">Se metoden</a>.</li>'+
   '<li>Skotypen er vår vurdering av hva modellen er laget for. Si fra hvis du mener en sko står i feil kategori.</li>'+
   '<li>«Hva testerne sier» er sammendrag av uavhengige tester og butikkinformasjon, alltid med kilde.</li>'+

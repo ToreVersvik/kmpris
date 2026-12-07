@@ -70,7 +70,7 @@ function draw(){
   function cell(v,isBest,html){ return '<td'+(isBest&&ms.length>1?' class="best"':'')+'>'+html+'</td>'; }
   var rows=[
     ['Kategori', ms.map(function(m){return '<td>'+esc(m.cat)+'<span class="s">Plass '+m.rank+' av '+m.of+'</span></td>';})],
-    ['Laveste pris', ms.map(function(m){return cell(m.price,m.price===bp,'<b class="big">'+(m.approx?'ca. ':'')+kr(m.price,0)+'</b> kr'+(m.variants.length>1?'<span class="s">'+m.variants.map(function(v){return esc(v.g)+' '+kr(v.nok,0);}).join(' · ')+'</span>':'<span class="s">'+esc(m.variants[0].g)+'</span>'));})],
+    ['Veil. pris', ms.map(function(m){return cell(m.price,m.price===bp,'<b class="big">'+(m.approx?'ca. ':'')+kr(m.price,0)+'</b> kr'+(m.variants.length>1?'<span class="s">'+m.variants.map(function(v){return esc(v.g)+' '+kr(v.nok,0);}).join(' · ')+'</span>':'<span class="s">'+esc(m.variants[0].g)+'</span>'));})],
     ['Levetid', ms.map(function(m){return cell(m.life,m.life===bl,'<b class="big">'+kr(m.life,0)+'</b> km<span class="s">'+(m.adj?'Justert etter lab-test':'Standard for kategorien')+'</span>');})],
     ['Pris per km', ms.map(function(m){return cell(m.perKm,m.perKm===bk,'<b>'+kr(m.perKm,2)+'</b> kr');}), 'hl'],
     ['1 000 km koster', ms.map(function(m){return cell(m.perKm,m.perKm===bk,'<b class="big">'+kr(Math.round(m.perKm*1000/10)*10,0)+'</b> kr<span class="s">'+kr(1000/m.life,1)+' par</span>');})],
@@ -81,7 +81,7 @@ function draw(){
     rows.map(function(r){return '<tr'+(r[2]?' class="'+r[2]+'"':'')+'><th scope="row">'+r[0]+'</th>'+r[1].join('')+'</tr>';}).join('')+'</tbody></table></div>';
   var cats={}; ms.forEach(function(m){cats[m.cat]=1;});
   if(Object.keys(cats).length>1) h+='<p class="small" style="margin-top:10px">Skoene er i ulike kategorier. En konkurransesko og en treningssko er laget for ulike ting, så pris per km sier mest når du sammenligner sko av samme type.</p>';
-  h+='<div class="c-share"><button type="button" id="c-copy">Kopier lenke til sammenligningen</button><span class="small">Grønt markerer det beste i hver rad. Prisene er laveste pris for billigste variant.</span></div>';
+  h+='<div class="c-share"><button type="button" id="c-copy">Kopier lenke til sammenligningen</button><span class="small">Grønt markerer det beste i hver rad. Prisene er veiledende pris (ordinær pris uten tilbud).</span></div>';
   $('c-out').innerHTML=h;
 }
 draw();
