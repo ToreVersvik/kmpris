@@ -102,6 +102,11 @@ const addPair = (A, B, kind) => {
     if (!A.sp) continue;
     all.filter(B => B.sp && B.g === A.g && B.m.brand !== A.m.brand).sort((x, y) => dist(A, x) - dist(A, y)).slice(0, 3).forEach(B => addPair(A, B, 'konkurrent'));
   }
+  // 3) Faste par som folk søker på (trender: supertrenere, kinesiske merker). Hoppes over hvis en sko mangler.
+  const bySlug = new Map(all.map(x => [x.m.slug, x]));
+  [['asics-superblast-3', 'adidas-adizero-evo-sl'], ['adidas-adizero-evo-sl', 'asics-novablast-6'], ['asics-novablast-6', 'nike-pegasus-42'],
+   ['li-ning-red-hare-8-pro', 'nike-pegasus-42'], ['xtep-160x-7-0-pro', 'nike-vaporfly-4']]
+    .forEach(([x, y]) => { if (bySlug.has(x) && bySlug.has(y)) addPair(bySlug.get(x), bySlug.get(y), 'konkurrent'); });
 }
 const pairSlug = p => p.a.m.slug + '-vs-' + p.b.m.slug;
 const pairsOf = key => [...PAIRS.values()].filter(p => p.a.m.key === key || p.b.m.key === key);
