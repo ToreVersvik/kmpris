@@ -1226,7 +1226,7 @@ function home(){
      '<div class="stack"><h2>Slik regner vi</h2>'+
      '<p class="formula">Pris delt på antall kilometer skoen holder.</p>'+
      '<p>En konkurransesko til 2 000 kr som holder 300 km, koster 6,67 kr per km. En treningssko til 1 600 kr som holder 650 km, koster 2,46 kr per km. Den dyreste prislappen er ikke alltid den dyreste skoen, og omvendt.</p>'+
-     '<p><b>Justert per sko der vi har målinger.</b> For '+Object.keys(LIFE_ADJ).length+' modeller har uavhengige lab-tester (RunRepeat) målt hvor tykk yttersålen er og hvor mye den slites i en standard slipetest. Tykk og slitesterk gummi gir lengre levetid enn standarden, tynn eller myk gummi kortere, med maks 25 % opp eller ned. Disse er merket «lab» i lista. De andre får standardtallet for skotypen.</p>'+
+     '<p><b>Justert per sko der vi har målinger.</b> For '+Object.keys(LIFE_ADJ).length+' modeller har uavhengige lab-tester (RunRepeat) målt hvor tykk yttersålen er og hvor mye den slites i en standard slipetest. Tykk og slitesterk gummi gir lengre levetid enn standarden, tynn eller myk gummi kortere, med maks 25 % opp eller ned. Disse er merket «lab» i lista. De andre får standardtallet for skotypen. <a href="/guide/levetid-lopesko/">Les mer om levetid og hvilke sko som varer lengst</a>.</p>'+
      '<p class="small">Standardlevetiden ligger omtrent midt i publiserte tommelfingerregler for hver skotype. Lab-testene måler yttersålen, ikke hvor fort dempingen blir flat, så også de justerte tallene er anslag. Vekt, underlag og løpsstil gir store utslag. Skotypen er vår egen vurdering av hva modellen er laget for. Kilder: '+LIFE_SOURCES.map(function(s){return '<a href="'+s[1]+'">'+esc(s[0])+'</a>';}).join(', ')+'.</p></div>'+
      '<table class="life"><thead><tr><th>Skotype</th><th>Kildenes spenn</th><th style="text-align:right">Standard</th></tr></thead><tbody>'+
      Object.keys(LIFE).map(function(k){var l=LIFE[k];return '<tr><td>'+esc(l.label)+'</td><td class="muted">'+esc(l.range)+'</td><td class="n">'+l.km+' km</td></tr>';}).join('')+
@@ -1301,7 +1301,7 @@ function modelPage(m){
      (m.ownTest ? '<div class="note-box own"><h3>Vår egen test</h3>'+m.ownTest+'</div>'
                 : '<div class="note-box own"><h3>Vår egen test</h3><p class="muted">Ikke testet av KmPris ennå. Egne tester skrives bare av den som faktisk har løpt i skoen.</p></div>')+
      '</div><div class="stack-lg">'+
-     '<div class="calc"><h3>Regn selv</h3><p class="small" style="color:var(--ink-2)">Endre pris eller levetid. Maks pris er det skoen kan koste og fortsatt være billigere per kilometer enn skoen i samme rad.</p>'+
+     '<div class="calc"><h3>Regn selv</h3><p class="small" style="color:var(--ink-2)">Endre pris eller levetid. Maks pris er det skoen kan koste og fortsatt være billigere per kilometer enn skoen i samme rad. Usikker på levetiden? <a href="/guide/levetid-lopesko/">Se hvor lenge løpesko holder</a>.</p>'+
        '<div class="calc-inputs">'+
          '<label for="calc-pris">Pris i kr<input id="calc-pris" type="number" min="1" step="1" inputmode="numeric" value="'+p.nok+'"></label>'+
          '<label for="calc-km">Levetid i km<input id="calc-km" type="number" min="1" step="10" inputmode="numeric" value="'+lifeKm(p)+'"></label>'+
@@ -1445,7 +1445,7 @@ function guidePage(){
     '<li>Yttersålen er slitt ned, særlig under hæl eller forfot.</li>'+
     '<li>Dempingen føles flat, eller skoen har fått rynker i mellomsålen.</li>'+
     '<li>Du får nye vondter i legger, knær eller føtter uten annen forklaring.</li>'+
-    '<li>Som tommelfingerregel holder treningssko 500–800 km, terrengsko 400–700 km og konkurransesko 250–400 km. <a href="#metode">Se hvordan vi bruker tallene</a>.</li></ul>'+
+    '<li>Som tommelfingerregel holder treningssko 500–800 km, terrengsko 400–700 km og konkurransesko 250–400 km. <a href="#metode">Se hvordan vi bruker tallene</a> og <a href="/guide/levetid-lopesko/">hvilke sko som varer lengst</a>.</li></ul>'+
     '<p class="small">Bruker du Strava eller en GPS-klokke, kan du registrere skoene som utstyr. Da teller klokka kilometerne for deg.</p></div>';
   h+='<div class="block"><h2>Ordliste</h2><dl class="glossary">'+
     '<dt>Dropp</dt><dd>Høydeforskjellen mellom hæl og forfot, i millimeter.</dd>'+
