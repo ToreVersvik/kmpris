@@ -312,4 +312,5 @@ table.res td.pl,table.res td.n b,.km{font-weight:800;letter-spacing:-.02em}
 @media (max-width:820px){.m-head,.m-grid{grid-template-columns:1fr;gap:28px}}
 .pair-t{width:100%;table-layout:fixed}table.res.pair-t th,table.res.pair-t td,table.res.pair-t a{white-space:normal;overflow-wrap:anywhere}
 .res td.n a{white-space:normal}.res td.n:has(a){white-space:normal;min-width:6em}.pair-t th:first-child,.pair-t td:first-child{width:34%}
+.m-grid>div{min-width:0}table.res.guide-t td a{white-space:normal}
 @media (max-width:520px){.pair-t{font-size:14px}.pair-t th,.pair-t td{padding-left:4px;padding-right:4px}}

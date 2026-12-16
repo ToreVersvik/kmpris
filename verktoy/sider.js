@@ -47,6 +47,7 @@ const css = [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).joi
 @media (max-width:820px){.m-head,.m-grid{grid-template-columns:1fr;gap:28px}}
 .pair-t{width:100%;table-layout:fixed}table.res.pair-t th,table.res.pair-t td,table.res.pair-t a{white-space:normal;overflow-wrap:anywhere}
 .res td.n a{white-space:normal}.res td.n:has(a){white-space:normal;min-width:6em}.pair-t th:first-child,.pair-t td:first-child{width:34%}
+.m-grid>div{min-width:0}table.res.guide-t td a{white-space:normal}
 @media (max-width:520px){.pair-t{font-size:14px}.pair-t th,.pair-t td{padding-left:4px;padding-right:4px}}
 `;
 fs.mkdirSync(path.join(root, 'assets'), { recursive: true });
@@ -225,6 +226,7 @@ ${body}
 }
 
 const urls = [BASE + '/'];
+const SUPER = ['Asics|Superblast 3', 'Adidas|Adizero Evo SL', 'On|Cloudmonster 3 Hyper', 'Hoka|Mach X 3']; // supertrenere, se guide/supertrenere
 let count = 0;
 fs.rmSync(path.join(root, 'sko'), { recursive: true, force: true });
 for (const m of models.values()) {
@@ -275,6 +277,7 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
   const spR = specRows(SPEC[m.key]);
   const specHtml = spR.length ? `<div class="block"><h2>Spesifikasjoner</h2><dl class="facts">${spR.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
 <p class="small">Lab-målinger fra <a href="${esc(SPEC[m.key].kilde)}">RunRepeat</a>. Vekten gjelder herre US 9.</p></div>` : '';
+  const guideHtml = SUPER.includes(m.key) ? `<div class="block"><h2>Supertrenere</h2><p>${esc(m.name)} er en supertrener: treningssko med superskum og høy såle. <a href="/guide/supertrenere/">Se alle supertrenerne side om side</a>.</p></div>` : '';
   const myPairs = pairsOf(m.key);
   const pairHtml = myPairs.length ? `<div class="block"><h2>Sammenlignet med</h2><ul class="plain links">${myPairs.map(p => { const o = p.a.m.key === m.key ? p.b : p.a;
     return `<li><a href="/sammenlign/${pairSlug(p)}/">${esc(m.brand + ' ' + m.name)} vs ${esc(o.label)}</a></li>`; }).join('')}</ul></div>` : '';
@@ -301,6 +304,7 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
 ${richHtml}
 ${specHtml}
 ${pairHtml}
+${guideHtml}
 <div class="block"><h2>Tester og omtaler</h2>${testsHtml}</div>
 ${brandHtml}
 </div>
@@ -367,6 +371,54 @@ p.addEventListener('input',u);k.addEventListener('input',u);})();</script>`;
     url: BASE + '/min-skopark/', body, nav: 'skopark' }));
   urls.push(BASE + '/min-skopark/');
 }
+// --- Guider (guide/<slug>/): samlesider som svarer på spørsmål løpere søker på ---
+const guide = (slug, { title, desc, name, body }) => {
+  const url = `${BASE}/guide/${slug}/`;
+  fs.mkdirSync(path.join(root, 'guide', slug), { recursive: true });
+  fs.writeFileSync(path.join(root, 'guide', slug, 'index.html'), page({ title, desc: fitDesc(desc), url, body,
+    ld: crumbs([['KmPris', BASE + '/'], [name, url]]) }));
+  urls.push(url);
+};
+fs.rmSync(path.join(root, 'guide'), { recursive: true, force: true });
+const fit = '<div class="fit"><b>Prøv før du kjøper.</b> En sko som ikke passer, er aldri billig, uansett pris per kilometer. <a href="/#velg">Slik velger du riktig sko</a>.</div>';
+const pairLinks = keys => { const seen = new Set();
+  return [...PAIRS.values()].filter(p => keys.includes(p.a.m.key) || keys.includes(p.b.m.key)).filter(p => !seen.has(pairSlug(p)) && seen.add(pairSlug(p)))
+    .map(p => `<li><a href="/sammenlign/${pairSlug(p)}/">${esc(p.a.label)} vs ${esc(p.b.label)}</a></li>`).join(''); };
+// Supertrenere
+{
+  const list = SUPER.map(k => INFO.get(k)).filter(Boolean).sort((a, b) => a.pk - b.pk);
+  if (list.length >= 2) {
+    const cheap = list[0], dear = list[list.length - 1];
+    const medD = median(byGroup.daglig), medK = median(byGroup.konk);
+    const plate = sp => sp && sp.plate ? (sp.plate === 'ingen' ? 'Ingen' : sp.plate === 'annet' ? 'Annen' : PLATE[sp.plate] || sp.plate) : '–';
+    const rows = list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a></td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td><td class="n"><b>${kr(x.pk, 2)}</b></td>`
+      + `<td class="n">${x.sp && x.sp.vekt_g ? n1(x.sp.vekt_g) + ' g' : '–'}</td><td class="n">${x.sp && x.sp.hael_mm ? n1(x.sp.hael_mm) + ' mm' : '–'}</td><td>${esc(plate(x.sp))}</td></tr>`).join('');
+    const body = `<main class="wrap">
+<p class="crumb"><a href="/">KmPris</a> › Supertrenere</p>
+<div class="stack"><h1>Supertrenere: hva koster de per kilometer?</h1>
+<p class="lede">Supertrenere er treningssko med spenstig superskum og høy såle, men uten karbonplate. De er laget for både rolige turer og tempo, og er blant de mest omtalte løpeskoene i 2026. Her er de vi har i rangeringen, regnet i pris per kilometer.</p></div>
+<div class="m-grid"><div>
+<div class="block"><h2>Kort fortalt</h2><ul class="plain">
+<li><b>${esc(cheap.label)}</b> er billigst per kilometer blant supertrenerne: ${kr(cheap.pk, 2)} kr, regnet med ${cheap.km} km levetid.</li>
+<li>${esc(dear.label)} koster mest per kilometer: ${kr(dear.pk, 2)} kr.</li>
+<li>Til sammenligning ligger midten av treningsskoene på ${kr(medD, 2)} kr/km og midten av konkurranseskoene på ${kr(medK, 2)} kr/km.</li>
+<li>Bruker du en supertrener både til rolige turer og tempoøkter, kan den erstatte to par sko på trening. Til konkurranse velger de fleste fortsatt en sko med karbonplate.</li></ul></div>
+<div class="block"><h2>Side om side</h2>
+<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Sko</th><th class="n">Veil. pris</th><th class="n">Levetid</th><th class="n">kr/km</th><th class="n">Vekt</th><th class="n">Stack hæl</th><th>Plate</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="small">Veiledende pris (ordinær pris uten tilbud) per ${esc(PRICES_SOURCE.date)}. Levetiden er vårt anslag, justert etter lab-målinger av yttersålen der de finnes. Vekt (herre US 9) og stack er lab-målinger fra RunRepeat. Sortert etter pris per km.</p></div>
+<div class="block"><h2>Hva er en supertrener?</h2>
+<p>En supertrener bruker samme type lette, spenstige skum som konkurranseskoene, men har bredere plattform og mer gummi under. Den tåler derfor mer trening enn en ren konkurransesko. De fleste mangler karbonplate, men noen har en mykere plate eller annen stabilisering.</p>
+<p>Fordi skummet er mykt og sålen høy, føles mange av dem ustødige i krappe svinger og på glatt føre. Prøv dem gjerne på en vanlig tur før du tar dem med på intervaller.</p></div>
+<div class="block"><h2>Sammenligninger</h2><ul class="plain links">${pairLinks(SUPER)}</ul></div>
+</div>
+<aside class="m-side">${fit}
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/#skoene">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
+</aside></div></main>`;
+    guide('supertrenere', { title: 'Supertrenere: pris per km og sammenligning | KmPris', name: 'Supertrenere',
+      desc: `Supertrenere sammenlignet: ${list.map(x => x.m.name).join(', ')}. Veiledende pris, levetid, vekt og pris per kilometer side om side.`, body });
+  }
+}
+
 // --- 404-side (GitHub Pages viser /404.html for adresser som ikke finnes) ---
 {
   const list = [...models.values()].map(m => ({ s: m.slug, l: m.brand + ' ' + m.name })).sort((a, b) => a.l.localeCompare(b.l, 'nb'));
