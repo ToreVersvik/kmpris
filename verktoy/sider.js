@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const src = f => fs.readFileSync(path.join(root, 'kilde', f), 'utf8');
 const ctx = {}; vm.createContext(ctx); vm.runInContext(src('data.js'), ctx);
-const { SITE, MODELS, LIFE, SHOES, LIFE_ADJ, PRICES_SOURCE } = ctx;
+const { SITE, MODELS, LIFE, SHOES, LIFE_ADJ, PRICES_SOURCE, LIFE_SOURCES } = ctx;
 const lifeKm = ctx.lifeKm, lifeAdj = ctx.lifeAdj, perKm = ctx.perKm, group = ctx.group;
 let TESTS = {};
 try { TESTS = JSON.parse(src('tester.json')); } catch (e) { /* valgfri fil */ }
@@ -300,7 +300,7 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
 <table class="res"><thead><tr><th>Variant</th><th class="n">Veiledende</th><th class="n">kr/km</th><th class="n">Dagens pris</th></tr></thead><tbody>${priceRows}</tbody></table>
 <p class="small">${allApprox ? (rich && rich.priceSrc ? esc(rich.priceSrc) + '. ' : '') + 'Prisen er omregnet fra euro og kan avvike.' : 'Veiledende pris (ordinær pris uten tilbud) fra ' + esc(rows[0].src || 'norske forhandlere') + ', sjekket ' + esc(PRICES_SOURCE.date) + '.'} Finner du skoen billigere på tilbud, kan du regne ut din egen kilometerpris under.</p></div>
 <div class="block"><h2>Levetid</h2>${lifeText}
-<p class="small">Hvor lenge en sko varer, avhenger mye av vekt, underlag og løpsstil. <a href="/#metode">Les hvordan vi regner</a>.</p></div>
+<p class="small">Hvor lenge en sko varer, avhenger mye av vekt, underlag og løpsstil. <a href="/#metode">Les hvordan vi regner</a> eller <a href="/guide/levetid-lopesko/">hvor lenge løpesko holder</a>.</p></div>
 ${richHtml}
 ${specHtml}
 ${pairHtml}
@@ -412,11 +412,52 @@ const pairLinks = keys => { const seen = new Set();
 <div class="block"><h2>Sammenligninger</h2><ul class="plain links">${pairLinks(SUPER)}</ul></div>
 </div>
 <aside class="m-side">${fit}
-<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/#skoene">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/#skoene">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
 </aside></div></main>`;
     guide('supertrenere', { title: 'Supertrenere: pris per km og sammenligning | KmPris', name: 'Supertrenere',
       desc: `Supertrenere sammenlignet: ${list.map(x => x.m.name).join(', ')}. Veiledende pris, levetid, vekt og pris per kilometer side om side.`, body });
   }
+}
+
+// Levetid
+{
+  const adj = [...INFO.values()].map(x => ({ x, a: lifeAdj(x.best) })).filter(o => o.a);
+  const longest = adj.slice().sort((p, q) => q.a.f - p.a.f || q.x.km - p.x.km).slice(0, 6);
+  const shortest = adj.slice().sort((p, q) => p.a.f - q.a.f || p.x.km - q.x.km).slice(0, 6);
+  const tbl = arr => `<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Sko</th><th class="n">Standard</th><th class="n">Anslag</th><th class="n">Slitasje</th></tr></thead><tbody>${arr.map(o =>
+    `<tr><td><a href="/sko/${o.x.m.slug}/">${esc(o.x.label)}</a><br><span class="small">${esc(CAT[o.x.g].label)}</span></td><td class="n">${LIFE[o.x.best.cat].km} km</td><td class="n">${o.x.km} km</td><td class="n">${kr(o.a.w, 1)} mm</td></tr>`).join('')}</tbody></table></div>`;
+  const lifeRows = Object.keys(LIFE).map(k => `<tr><td>${esc(LIFE[k].label)}</td><td>${esc(LIFE[k].range)}</td><td class="n">${LIFE[k].km} km</td></tr>`).join('');
+  const body = `<main class="wrap">
+<p class="crumb"><a href="/">KmPris</a> › Levetid</p>
+<div class="stack"><h1>Hvor lenge holder løpesko?</h1>
+<p class="lede">De fleste løpesko holder mellom 300 og 800 kilometer. Konkurransesko med superskum slites raskest, vanlige treningssko lengst. Her er tallene KmPris regner med, og hvordan du ser at skoen er slitt.</p></div>
+<div class="m-grid"><div>
+<div class="block"><h2>Levetid per skotype</h2>
+<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Skotype</th><th>Publiserte tommelfingerregler</th><th class="n">Vi regner med</th></tr></thead><tbody>${lifeRows}</tbody></table></div>
+<p class="small">Standardtallet ligger omtrent midt i spennet fra kildene: ${LIFE_SOURCES.map(x => `<a href="${esc(x[1])}">${esc(x[0])}</a>`).join(', ')}. Vekt, underlag og løpsstil gir store utslag, så tallene er anslag.</p></div>
+<div class="block"><h2>Justert etter lab-målinger</h2>
+<p>For ${adj.length} av skoene i rangeringen har RunRepeat målt hvor tykk yttersålen er, og hvor mye den slites i en standard slipetest. Tykk og slitesterk gummi gir lengre levetid enn standarden for skotypen, tynn eller myk gummi kortere, med maks 25 % opp eller ned. Målingene gjelder yttersålen, ikke hvor fort dempingen blir flat.</p>
+<h3>Varer lengst i forhold til skotypen</h3>${tbl(longest)}
+<h3>Slites raskest i forhold til skotypen</h3>${tbl(shortest)}
+<p class="small">Slitasje i lab er hvor mange millimeter gummi slipetesten tok bort. Lavere er bedre.</p></div>
+<div class="block"><h2>Slik ser du at skoen er slitt</h2><ul class="plain">
+<li>Yttersålen er slitt gjennom, eller mønsteret er borte under hæl eller forfot.</li>
+<li>Dempingen føles flat, eller mellomsålen har fått rynker og sprekker på siden.</li>
+<li>Skoen står skjevt når du setter den på bordet og ser bakfra.</li>
+<li>Du får nye vondter i legger, knær eller føtter uten annen forklaring.</li></ul>
+<p class="small">Det er summen av tegnene som teller. En sko kan ha mye gummi igjen og likevel ha flat demping.</p></div>
+<div class="block"><h2>Få skoen til å vare lenger</h2><ul class="plain">
+<li>Bruk løpeskoene til løping, ikke til hverdags. Gåing sliter også.</li>
+<li>Mange bytter mellom to par, så skummet får hvile mellom øktene.</li>
+<li>Tørk våte sko i romtemperatur med avispapir inni, ikke på ovnen.</li>
+<li>Spar konkurranseskoene til konkurranser og viktige økter.</li></ul></div>
+</div>
+<aside class="m-side">${fit}
+<div class="calc"><h3>Hold telling</h3><p class="small">I <a href="/min-skopark/">Min skopark</a> kan du legge inn skoene dine og kilometerne du har løpt. Da ser du hva de faktisk koster deg per km, og når de nærmer seg slutten. Bruker du Strava eller en GPS-klokke, kan du også registrere skoene som utstyr der.</p></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/#metode">Slik regner KmPris</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/#skoene">Hele rangeringen</a></li></ul></div>
+</aside></div></main>`;
+  guide('levetid-lopesko', { title: 'Hvor lenge holder løpesko? Levetid i km | KmPris', name: 'Levetid',
+    desc: `Hvor mange km holder løpesko? Treningssko ca. ${LIFE.daglig.km} km, terrengsko ${LIFE.terreng.km} km og konkurransesko ${LIFE.konk.km} km. Se hvilke sko som varer lengst i lab-testene.`, body });
 }
 
 // --- 404-side (GitHub Pages viser /404.html for adresser som ikke finnes) ---
