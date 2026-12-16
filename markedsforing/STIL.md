@@ -17,6 +17,19 @@ Gjelder markedsføreragenten og alle innlegg fra KmPris-kontoen.
 - Maks 280 tegn. Lenke til kmpris.no-siden innlegget handler om.
 - Emneknagger: maks én, og bare der den passer (#løping, #løpesko).
 
+## Menneskelig vri (godkjent av Tore 16.12.2026)
+- Fakta og humor, men skriv som en løper og ikke som en tabell. Ett tall er nok. Resten av innlegget er en observasjon, en liten selvironi eller et spørsmål.
+- Varier åpningen. Ikke start to innlegg på rad med samme mønster (for eksempel «X eller Y?» eller et kronebeløp).
+- Humoren går på løpingen og regnestykket, aldri på enkeltpersoner, merker eller konkurrenter.
+- Eksempler på tonen:
+  - «Vi regnet på det: et maraton i [sko] koster [kr] i skoslitasje (veiledende pris). Verdt det? Det avgjør klokka.»
+  - «Januar-forsettet koster mindre enn du tror. Billigste treningssko per km på siden nå: [sko], [kr]/km (veiledende pris). Resten er bare å komme seg ut døra.»
+  - «Ærlig spørsmål til dere som løper hele vinteren: piggsko, brodder eller tredemølle? Vi teller svarene.»
+
+## Facebook-takt (fra januar 2027)
+- 2–3 innlegg i uka. Ett av dem er et spørsmål til følgerne.
+- Hvert innlegg lenker helst til månedens guide eller en side som allerede får visninger i søk.
+
 ## Fakta
 - **Prisene er veiledende pris (ordinær pris) fra 07.12.2026** (se `VEIL` i data.js). Skriv «veiledende pris» når du oppgir pris, ikke «nå», «denne uka», «tilbud» eller «ukens prisfall». Hent aldri noe fra Prisjakt eller andre prissammenlignere.
 - Bruk bare tall fra kmpris.no/repoet (data.js, logg/oppdatering-*.md, spesifikasjoner.json). Aldri gjett eller pynt.
@@ -24,7 +37,7 @@ Gjelder markedsføreragenten og alle innlegg fra KmPris-kontoen.
 - Si hvilket kjønn prisen gjelder når herre og dame har ulik pris.
 - Priser endrer seg: skriv «nå» eller «denne uka», ikke «for alltid».
 
-## Faste typer innlegg (rull mellom dem, 3–5 per uke)
+## Faste typer innlegg (rull mellom dem, 2–3 per uke på Facebook, ikke samme type to ganger på rad)
 1. **Ukens prisfall**: PAUSET så lenge prisoppdateringen er pauset. Bruk i stedet lab-funn (f.eks. mest slitesterke yttersåle) med lenke til skosiden.
 2. **Billigst per km**: billigste sko per km i én kategori.
 3. **X vs Y**: én tydelig forskjell (vekt, dropp, pris per km) og lenke til sammenligningssiden.
