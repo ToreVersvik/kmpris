@@ -277,7 +277,7 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
   const spR = specRows(SPEC[m.key]);
   const specHtml = spR.length ? `<div class="block"><h2>Spesifikasjoner</h2><dl class="facts">${spR.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
 <p class="small">Lab-målinger fra <a href="${esc(SPEC[m.key].kilde)}">RunRepeat</a>. Vekten gjelder herre US 9.</p></div>` : '';
-  const guideHtml = SUPER.includes(m.key) ? `<div class="block"><h2>Supertrenere</h2><p>${esc(m.name)} er en supertrener: treningssko med superskum og høy såle. <a href="/guide/supertrenere/">Se alle supertrenerne side om side</a>.</p></div>` : '';
+  const guideHtml = g === 'konk' ? `<div class="block"><h2>Maraton i ${esc(m.name)}</h2><p>Et maraton i ${esc(m.name)} koster ${kr(perKm(best) * 42.195, 0)} kr i skoslitasje, regnet med ${km} km levetid. <a href="/guide/maraton-supersko/">Se hva et maraton koster i alle konkurranseskoene</a>.</p></div>` : SUPER.includes(m.key) ? `<div class="block"><h2>Supertrenere</h2><p>${esc(m.name)} er en supertrener: treningssko med superskum og høy såle. <a href="/guide/supertrenere/">Se alle supertrenerne side om side</a>.</p></div>` : '';
   const myPairs = pairsOf(m.key);
   const pairHtml = myPairs.length ? `<div class="block"><h2>Sammenlignet med</h2><ul class="plain links">${myPairs.map(p => { const o = p.a.m.key === m.key ? p.b : p.a;
     return `<li><a href="/sammenlign/${pairSlug(p)}/">${esc(m.brand + ' ' + m.name)} vs ${esc(o.label)}</a></li>`; }).join('')}</ul></div>` : '';
@@ -412,7 +412,7 @@ const pairLinks = keys => { const seen = new Set();
 <div class="block"><h2>Sammenligninger</h2><ul class="plain links">${pairLinks(SUPER)}</ul></div>
 </div>
 <aside class="m-side">${fit}
-<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/#skoene">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/guide/maraton-supersko/">Hva koster et maraton i supersko?</a></li><li><a href="/#skoene">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
 </aside></div></main>`;
     guide('supertrenere', { title: 'Supertrenere: pris per km og sammenligning | KmPris', name: 'Supertrenere',
       desc: `Supertrenere sammenlignet: ${list.map(x => x.m.name).join(', ')}. Veiledende pris, levetid, vekt og pris per kilometer side om side.`, body });
@@ -454,10 +454,45 @@ const pairLinks = keys => { const seen = new Set();
 </div>
 <aside class="m-side">${fit}
 <div class="calc"><h3>Hold telling</h3><p class="small">I <a href="/min-skopark/">Min skopark</a> kan du legge inn skoene dine og kilometerne du har løpt. Da ser du hva de faktisk koster deg per km, og når de nærmer seg slutten. Bruker du Strava eller en GPS-klokke, kan du også registrere skoene som utstyr der.</p></div>
-<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/#metode">Slik regner KmPris</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/#skoene">Hele rangeringen</a></li></ul></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/#metode">Slik regner KmPris</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/guide/maraton-supersko/">Hva koster et maraton i supersko?</a></li><li><a href="/#skoene">Hele rangeringen</a></li></ul></div>
 </aside></div></main>`;
   guide('levetid-lopesko', { title: 'Hvor lenge holder løpesko? Levetid i km | KmPris', name: 'Levetid',
     desc: `Hvor mange km holder løpesko? Treningssko ca. ${LIFE.daglig.km} km, terrengsko ${LIFE.terreng.km} km og konkurransesko ${LIFE.konk.km} km. Se hvilke sko som varer lengst i lab-testene.`, body });
+}
+
+// Hva koster et maraton i supersko?
+{
+  const MAR = 42.195;
+  const list = [...INFO.values()].filter(x => x.g === 'konk').sort((a, b) => a.pk - b.pk);
+  const day = [...INFO.values()].filter(x => x.g === 'daglig').sort((a, b) => a.pk - b.pk)[0];
+  if (list.length >= 3 && day) {
+    const cheap = list[0], dear = list[list.length - 1];
+    const medK = median(byGroup.konk);
+    const rows = list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a></td><td class="n">${kr(x.pk * MAR, 0)} kr</td><td class="n">${kr(x.km / MAR, 1)}</td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td></tr>`).join('');
+    const body = `<main class="wrap">
+<p class="crumb"><a href="/">KmPris</a> › Maraton i supersko</p>
+<div class="stack"><h1>Hva koster et maraton i supersko?</h1>
+<p class="lede">Konkurransesko med karbonplate og superskum koster ofte over 3 000 kr og holder rundt ${LIFE.konk.km} km. Deler du prisen på levetiden, får du hva selve maratonløpet koster deg i skoslitasje.</p></div>
+<div class="m-grid"><div>
+<div class="block"><h2>Kort fortalt</h2><ul class="plain">
+<li>Et maraton (42,2 km) i <b>${esc(dear.label)}</b> koster ${kr(dear.pk * MAR, 0)} kr i skoslitasje, regnet med ${dear.km} km levetid. Det er den dyreste per kilometer blant konkurranseskoene vi har.</li>
+<li>I <b>${esc(cheap.label)}</b> koster det samme løpet ${kr(cheap.pk * MAR, 0)} kr.</li>
+<li>Midten av konkurranseskoene ligger på ${kr(medK * MAR, 0)} kr per maraton.</li>
+<li>Til sammenligning: i den billigste treningsskoen per km, ${esc(day.label)}, koster 42,2 km ${kr(day.pk * MAR, 0)} kr.</li>
+<li>Et par konkurransesko holder typisk til 5–8 maraton før skummet er brukt opp, hvis du bare bruker dem til løp.</li></ul></div>
+<div class="block"><h2>Alle konkurranseskoene</h2>
+<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Sko</th><th class="n">Per maraton</th><th class="n">Antall løp</th><th class="n">Veil. pris</th><th class="n">Levetid</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="small">Per maraton er pris per km ganger 42,195 km. Antall løp er levetiden delt på 42,195 km. Veiledende pris (ordinær pris uten tilbud) per ${esc(PRICES_SOURCE.date)}. Levetiden er vårt anslag, justert etter lab-målinger av yttersålen der de finnes. <a href="/guide/levetid-lopesko/">Les mer om levetid</a>.</p></div>
+<div class="block"><h2>Er det verdt det?</h2>
+<p>Konkurransesko er laget for å gjøre deg raskere, ikke for å vare. Mange løpere sparer dem til konkurranser og noen få viktige økter, og trener i en billigere sko resten av tiden. Da er det maratonprisen over som teller, ikke kilometerprisen på trening.</p>
+<p>Bruker du konkurranseskoene på langturer også, går de raskere opp. En langtur på 30 km koster da omtrent like mye per kilometer som selve løpet. Vil du ha superskum på trening, er en <a href="/guide/supertrenere/">supertrener</a> ofte billigere per km.</p></div>
+</div>
+<aside class="m-side">${fit}
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/#skoene">Hele rangeringen</a></li></ul></div>
+</aside></div></main>`;
+    guide('maraton-supersko', { title: 'Hva koster et maraton i supersko? | KmPris', name: 'Maraton i supersko',
+      desc: `Et maraton i konkurransesko koster ${kr(cheap.pk * MAR, 0)}–${kr(dear.pk * MAR, 0)} kr i skoslitasje. Se pris per maraton og hvor mange løp hver konkurransesko holder.`, body });
+  }
 }
 
 // --- 404-side (GitHub Pages viser /404.html for adresser som ikke finnes) ---
