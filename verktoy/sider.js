@@ -45,7 +45,8 @@ const css = [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).joi
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px}.facts dt{color:var(--muted)}.facts dd{margin:0;font-weight:600}
 .links li a{font-weight:600}
 @media (max-width:820px){.m-head,.m-grid{grid-template-columns:1fr;gap:28px}}
-.pair-t{width:100%;table-layout:fixed}table.res.pair-t th,table.res.pair-t td,table.res.pair-t a{white-space:normal;overflow-wrap:anywhere}.pair-t th:first-child,.pair-t td:first-child{width:34%}
+.pair-t{width:100%;table-layout:fixed}table.res.pair-t th,table.res.pair-t td,table.res.pair-t a{white-space:normal;overflow-wrap:anywhere}
+.res td.n a{white-space:normal}.res td.n:has(a){white-space:normal;min-width:6em}.pair-t th:first-child,.pair-t td:first-child{width:34%}
 @media (max-width:520px){.pair-t{font-size:14px}.pair-t th,.pair-t td{padding-left:4px;padding-right:4px}}
 `;
 fs.mkdirSync(path.join(root, 'assets'), { recursive: true });
@@ -191,20 +192,29 @@ ${spRows}</tbody></table>
   const slug = pairSlug(p), url = `${BASE}/sammenlign/${slug}/`;
   const desc = `${A} vs ${B}: fra ${kr(a.min, 0)} mot ${kr(b.min, 0)} kr, ${kr(a.pk, 2)} mot ${kr(b.pk, 2)} kr per km`
     + (sa.vekt_g && sb.vekt_g ? `, ${n1(sa.vekt_g)} mot ${n1(sb.vekt_g)} g` : '') + (sa.dropp_mm != null && sb.dropp_mm != null ? `, dropp ${n1(sa.dropp_mm)} mot ${n1(sb.dropp_mm)} mm` : '') + '. Se hvilken som passer deg.';
-  const title = kind === 'versjon' ? `${A} eller ${B}: forskjeller og pris | KmPris` : `${A} vs ${B}: pris, vekt og demping | KmPris`;
+  const descFit = fitDesc(desc, ' Se hvilken som passer deg.');
+  const title = kind === 'versjon'
+    ? fitTitle(`${A} eller ${B}: forskjeller og pris | KmPris`, `${A} eller ${B}: forskjeller og pris`, `${A} eller ${B}?`, `${A} vs ${B}`)
+    : fitTitle(`${A} vs ${B}: pris, vekt og demping | KmPris`, `${A} vs ${B}: pris, vekt og demping`, `${A} vs ${B}: pris og vekt`, `${A} vs ${B}`);
   fs.mkdirSync(path.join(root, 'sammenlign', slug), { recursive: true });
-  fs.writeFileSync(path.join(root, 'sammenlign', slug, 'index.html'), page({ title, desc, url, body, img: a.m.slug, nav: 'cmp' }));
+  fs.writeFileSync(path.join(root, 'sammenlign', slug, 'index.html'), page({ title, desc: descFit, url, body, img: a.m.slug, nav: 'cmp', ld: crumbs([['KmPris', BASE + '/'], ['Sammenlign', BASE + '/sammenlign/'], [`${A} vs ${B}`, url]]) }));
   return url;
 }
 
-function page({ title, desc, url, body, img, nav }) {
+// Hold titler og beskrivelser innenfor det Google viser (ca. 60 og 155 tegn).
+const fitTitle = (...alts) => alts.find(x => x.length <= 60) || alts[alts.length - 1];
+const fitDesc = (d, ...cut) => { for (const c of cut) { if (d.length <= 158) break; d = d.replace(c, '').replace(/\s+$/, ''); } return d; };
+const ldJson = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+const crumbs = items => ldJson({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) });
+function page({ title, desc, url, body, img, nav, ld }) {
   nav = nav || 'skoene';
   return `<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
 <meta name="theme-color" content="#FFFFFF"><meta property="og:type" content="article"><meta property="og:site_name" content="KmPris">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="nb_NO">
 <meta property="og:image" content="${BASE}/assets/og/${img || 'kmpris'}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${iconHref}"><link rel="stylesheet" href="/assets/kmpris.css"></head><body>
+<link rel="icon" href="${iconHref}"><link rel="stylesheet" href="/assets/kmpris.css">${ld || ''}</head><body>
 <header class="site-head"><div class="wrap"><a class="logo" href="/" aria-label="KmPris, til forsiden"><span class="km">Km</span>Pris</a>
 <nav class="main" aria-label="Hovedmeny"><a href="/#skoene"${nav === 'skoene' ? ' aria-current="page"' : ''}>Rangering</a><a href="/#velg">Velg sko</a><a href="/sammenlign/"${nav === 'cmp' ? ' aria-current="page"' : ''}>Sammenlign</a><a href="/min-skopark/"${nav === 'skopark' ? ' aria-current="page"' : ''}>Min skopark</a><a href="/#kjop">Butikker</a><a href="/#om">Om KmPris</a></nav></div></header><script>(function(){var n=document.querySelector("nav.main");if(!n)return;function f(){n.classList.toggle("end",n.scrollLeft+n.clientWidth>=n.scrollWidth-4)}n.addEventListener("scroll",f,{passive:true});addEventListener("resize",f);addEventListener("hashchange",function(){setTimeout(function(){var a=n.querySelector("[aria-current=page]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-12;f()},0)});var a=n.querySelector("[aria-current=page]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-12;f()})();</script>
 ${body}
@@ -268,6 +278,9 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
   const myPairs = pairsOf(m.key);
   const pairHtml = myPairs.length ? `<div class="block"><h2>Sammenlignet med</h2><ul class="plain links">${myPairs.map(p => { const o = p.a.m.key === m.key ? p.b : p.a;
     return `<li><a href="/sammenlign/${pairSlug(p)}/">${esc(m.brand + ' ' + m.name)} vs ${esc(o.label)}</a></li>`; }).join('')}</ul></div>` : '';
+  const sameBrand = [...models.values()].filter(x => x.brand === m.brand && x.key !== m.key).sort((x, y) => x.name.localeCompare(y.name, 'nb'));
+  const brandHtml = sameBrand.length ? `<div class="block"><h2>Flere løpesko fra ${esc(m.brand)}</h2><ul class="plain links">${sameBrand.map(x =>
+    `<li><a href="/sko/${x.slug}/">${esc(x.brand + ' ' + x.name)}</a></li>`).join('')}</ul></div>` : '';
   const med = median(list);
   const body = `<main class="wrap">
 <p class="crumb"><a href="/#skoene">Rangering</a> › ${esc(c.label)} › ${esc(m.name)}</p>
@@ -289,6 +302,7 @@ ${richHtml}
 ${specHtml}
 ${pairHtml}
 <div class="block"><h2>Tester og omtaler</h2>${testsHtml}</div>
+${brandHtml}
 </div>
 <aside class="m-side">
 <div class="fit"><b>Prøv før du kjøper.</b> En sko som ikke passer, er aldri billig, uansett pris per kilometer. Prøv den i butikk eller kjøp der det er enkelt å returnere. <a href="/#velg">Slik velger du riktig sko</a> · <a href="/#storrelse">Finn riktig størrelse</a>.</div>
@@ -307,7 +321,10 @@ m.textContent=(v<=med?'Billigere':'Dyrere')+' enn midten av ${c.many} ('+med.toL
 p.addEventListener('input',u);k.addEventListener('input',u);})();</script>`;
 
   const desc = `${fullName} koster fra ${approx ? 'ca. ' : ''}${kr(minPrice, 0)} kr og ${kr(perKm(best), 2)} kr per kilometer med ${km} km levetid. Plass ${rank} av ${list.length} blant ${c.many}. Priser, levetid og tester.`;
-  const html = page({ title: `${fullName}: ${kr(perKm(best), 2)} kr per km | KmPris`, desc, url, body, img: m.slug });
+  const pk = kr(perKm(best), 2);
+  const html = page({ title: fitTitle(`${fullName}: ${pk} kr per km | KmPris`, `${fullName}: ${pk} kr per km`, `${m.name}: ${pk} kr per km`),
+    desc: fitDesc(desc, ' Priser, levetid og tester.'), url, body, img: m.slug,
+    ld: crumbs([['KmPris', BASE + '/'], [fullName, url]]) });
   fs.mkdirSync(path.join(root, 'sko', m.slug), { recursive: true });
   fs.writeFileSync(path.join(root, 'sko', m.slug, 'index.html'), html);
   urls.push(url); count++;
@@ -349,6 +366,26 @@ p.addEventListener('input',u);k.addEventListener('input',u);})();</script>`;
     desc: 'Hold oversikt over dine egne løpesko: kjøpspris, kilometer og faktisk pris per kilometer. Gratis, uten konto, lagres bare på din enhet.',
     url: BASE + '/min-skopark/', body, nav: 'skopark' }));
   urls.push(BASE + '/min-skopark/');
+}
+// --- 404-side (GitHub Pages viser /404.html for adresser som ikke finnes) ---
+{
+  const list = [...models.values()].map(m => ({ s: m.slug, l: m.brand + ' ' + m.name })).sort((a, b) => a.l.localeCompare(b.l, 'nb'));
+  const body = `<main class="wrap"><div class="block"><h1>Fant ikke siden</h1>
+<p class="lede" id="nf-msg">Adressen finnes ikke på KmPris. Kanskje skoen har fått ny versjon, eller den er tatt ut av rangeringen til vi har en bekreftet veiledende pris.</p>
+<ul class="plain links" id="nf-hits"></ul>
+<p><a href="/#skoene"><b>Se hele rangeringen</b></a> · <a href="/sammenlign/">Sammenlign sko</a> · <a href="/">Til forsiden</a></p></div></main>
+<script>(function(){var M=${JSON.stringify(list).replace(/</g, '\\u003c')};
+var p=location.pathname,m=p.match(/^\\/sammenlign\\/(.+?)-vs-(.+?)\\/?$/);
+function hits(slug){var w=slug.split('-'),best=[];M.forEach(function(x){var n=0,xs=x.s.split('-');for(var i=0;i<w.length&&i<xs.length&&w[i]===xs[i];i++)n++;if(n>=2||(n>=1&&w.length===1))best.push([n,x]);});
+best.sort(function(a,b){return b[0]-a[0];});return best.slice(0,6).map(function(b){return b[1];});}
+if(m){var ok=[m[1],m[2]].filter(function(s){return M.some(function(x){return x.s===s;});});
+if(ok.length===2){location.replace('/sammenlign/?sko='+ok.join(','));return;}}
+var s=(p.match(/^\\/sko\\/([^\\/]+)/)||[])[1];if(!s)return;var h=hits(s),ul=document.getElementById('nf-hits');
+if(h.length){document.getElementById('nf-msg').textContent='Denne skosiden finnes ikke lenger. Kanskje du leter etter en av disse:';
+h.forEach(function(x){var li=document.createElement('li'),a=document.createElement('a');a.href='/sko/'+x.s+'/';a.textContent=x.l;li.appendChild(a);ul.appendChild(li);});}})();</script>`;
+  const html = page({ title: 'Fant ikke siden | KmPris', desc: 'Siden finnes ikke på KmPris.', url: BASE + '/404.html', body })
+    .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
+  fs.writeFileSync(path.join(root, '404.html'), html);
 }
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
