@@ -195,8 +195,8 @@ ${spRows}</tbody></table>
     + (sa.vekt_g && sb.vekt_g ? `, ${n1(sa.vekt_g)} mot ${n1(sb.vekt_g)} g` : '') + (sa.dropp_mm != null && sb.dropp_mm != null ? `, dropp ${n1(sa.dropp_mm)} mot ${n1(sb.dropp_mm)} mm` : '') + '. Se hvilken som passer deg.';
   const descFit = fitDesc(desc, ' Se hvilken som passer deg.');
   const title = kind === 'versjon'
-    ? fitTitle(`${A} eller ${B}: forskjeller og pris | KmPris`, `${A} eller ${B}: forskjeller og pris`, `${A} eller ${B}?`, `${A} vs ${B}`)
-    : fitTitle(`${A} vs ${B}: pris, vekt og demping | KmPris`, `${A} vs ${B}: pris, vekt og demping`, `${A} vs ${B}: pris og vekt`, `${A} vs ${B}`);
+    ? fitTitle(`${A} eller ${B}: forskjeller og pris | KmPris`, `${A} eller ${B}: forskjeller og pris`, `${A} eller ${B}?`, `${a.m.name} eller ${b.m.name}: forskjeller og pris | KmPris`, `${a.m.name} eller ${b.m.name}: pris per km | KmPris`, `${A} vs ${B}`)
+    : fitTitle(`${A} vs ${B}: pris, vekt og demping | KmPris`, `${A} vs ${B}: pris, vekt og demping`, `${A} vs ${B}: pris og vekt`, `${a.m.name} vs ${b.m.name}: pris per km og vekt | KmPris`, `${a.m.name} vs ${b.m.name}: pris per km | KmPris`, `${a.m.name} vs ${b.m.name}: pris per km`, `${A} vs ${B}`);
   fs.mkdirSync(path.join(root, 'sammenlign', slug), { recursive: true });
   fs.writeFileSync(path.join(root, 'sammenlign', slug, 'index.html'), page({ title, desc: descFit, url, body, img: a.m.slug, nav: 'cmp', ld: crumbs([['KmPris', BASE + '/'], ['Sammenlign', BASE + '/sammenlign/'], [`${A} vs ${B}`, url]]) }));
   return url;
@@ -366,8 +366,8 @@ p.addEventListener('input',u);k.addEventListener('input',u);})();</script>`;
     .sort((a, b) => a.label.localeCompare(b.label, 'nb'));
   const body = `<script>window.KM_MODELS=${JSON.stringify(list).replace(/</g, '\\u003c')};</script>\n` + src('skopark.html');
   fs.mkdirSync(path.join(root, 'min-skopark'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'min-skopark', 'index.html'), page({ title: 'Min skopark: hva koster dine løpesko per km? | KmPris',
-    desc: 'Hold oversikt over dine egne løpesko: kjøpspris, kilometer og faktisk pris per kilometer. Gratis, uten konto, lagres bare på din enhet.',
+  fs.writeFileSync(path.join(root, 'min-skopark', 'index.html'), page({ title: 'Min skopark: pris per km og levetid på dine sko | KmPris',
+    desc: 'Hold oversikt over løpeskoene dine: hva de faktisk koster per km, og hvor mange km de holdt. Gratis, uten konto, lagres bare på din enhet.',
     url: BASE + '/min-skopark/', body, nav: 'skopark' }));
   urls.push(BASE + '/min-skopark/');
 }
@@ -515,6 +515,18 @@ h.forEach(function(x){var li=document.createElement('li'),a=document.createEleme
     .replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
   fs.writeFileSync(path.join(root, '404.html'), html);
 }
+// Håndskrevne sider i kilde/statisk/ (f.eks. testguidene og /guide/) kopieres inn etter at guide/ er bygget på nytt,
+// slik at de ikke forsvinner ved neste bygg. Hver index.html kommer med i nettkartet.
+(function copyStatic(dir, rel) {
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir).sort()) {
+    const src = path.join(dir, f), r = rel ? rel + '/' + f : f;
+    if (fs.statSync(src).isDirectory()) { copyStatic(src, r); continue; }
+    fs.mkdirSync(path.dirname(path.join(root, r)), { recursive: true });
+    fs.copyFileSync(src, path.join(root, r));
+    if (f === 'index.html') urls.push(`${BASE}/${path.dirname(r) === '.' ? '' : path.dirname(r) + '/'}`);
+  }
+})(path.join(root, 'kilde', 'statisk'), '');
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
