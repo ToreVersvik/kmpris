@@ -217,7 +217,7 @@ function page({ title, desc, url, body, img, nav, ld }) {
 <meta property="og:image" content="${BASE}/assets/og/${img || 'kmpris'}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${iconHref}"><link rel="stylesheet" href="/assets/kmpris.css">${ld || ''}</head><body>
 <header class="site-head"><div class="wrap"><a class="logo" href="/" aria-label="KmPris, til forsiden"><span class="km">Km</span>Pris</a>
-<nav class="main" aria-label="Hovedmeny"><a href="/#skoene"${nav === 'skoene' ? ' aria-current="page"' : ''}>Rangering</a><a href="/#velg">Velg sko</a><a href="/sammenlign/"${nav === 'cmp' ? ' aria-current="page"' : ''}>Sammenlign</a><a href="/min-skopark/"${nav === 'skopark' ? ' aria-current="page"' : ''}>Min skopark</a><a href="/#kjop">Butikker</a><a href="/#om">Om KmPris</a></nav></div></header><script>(function(){var n=document.querySelector("nav.main");if(!n)return;function f(){n.classList.toggle("end",n.scrollLeft+n.clientWidth>=n.scrollWidth-4)}n.addEventListener("scroll",f,{passive:true});addEventListener("resize",f);addEventListener("hashchange",function(){setTimeout(function(){var a=n.querySelector("[aria-current=page]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-12;f()},0)});var a=n.querySelector("[aria-current=page]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-12;f()})();</script>
+<nav class="main" aria-label="Hovedmeny"><a href="/rangering/"${nav === 'skoene' ? ' aria-current="page"' : ''}>Rangering</a><a href="/#velg">Velg sko</a><a href="/sammenlign/"${nav === 'cmp' ? ' aria-current="page"' : ''}>Sammenlign</a><a href="/min-skopark/"${nav === 'skopark' ? ' aria-current="page"' : ''}>Min skopark</a><a href="/#kjop">Butikker</a><a href="/#om">Om KmPris</a></nav></div></header><script>(function(){var n=document.querySelector("nav.main");if(!n)return;function f(){n.classList.toggle("end",n.scrollLeft+n.clientWidth>=n.scrollWidth-4)}n.addEventListener("scroll",f,{passive:true});addEventListener("resize",f);addEventListener("hashchange",function(){setTimeout(function(){var a=n.querySelector("[aria-current=page]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-12;f()},0)});var a=n.querySelector("[aria-current=page]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-12;f()})();</script>
 ${body}
 <footer><div class="wrap"><span>KmPris (Kilometerpris) er uavhengig og ikke tilknyttet merkene, distributørene eller butikkene som nevnes. Siden tjener ingen provisjon i dag. Hvis det endrer seg, merkes lenkene tydelig.</span>
 <span>Laget av Tore i Telemark. <a href="/#personvern">Personvern</a> · <a href="/#om">Om KmPris</a> · <a href="mailto:post@kmpris.no">post@kmpris.no</a> · Følg oss på <a href="https://www.facebook.com/kmprisno" rel="me noopener">Facebook</a> og <a href="https://x.com/KmPris_no" rel="me noopener">X</a></span>
@@ -225,7 +225,7 @@ ${body}
 <script data-goatcounter="https://kmpris.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>`;
 }
 
-const urls = [BASE + '/'];
+const urls = [BASE + '/', BASE + '/rangering/']; // /rangering/ lages av verktoy/forhandsrender.py
 const SUPER = ['Asics|Superblast 3', 'Adidas|Adizero Evo SL', 'On|Cloudmonster 3 Hyper', 'Hoka|Mach X 3']; // supertrenere, se guide/supertrenere
 let count = 0;
 fs.rmSync(path.join(root, 'sko'), { recursive: true, force: true });
@@ -286,7 +286,7 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
     `<li><a href="/sko/${x.slug}/">${esc(x.brand + ' ' + x.name)}</a></li>`).join('')}</ul></div>` : '';
   const med = median(list);
   const body = `<main class="wrap">
-<p class="crumb"><a href="/#skoene">Rangering</a> › ${esc(c.label)} › ${esc(m.name)}</p>
+<p class="crumb"><a href="/rangering/">Rangering</a> › ${esc(c.label)} › ${esc(m.name)}</p>
 <div class="m-head"><div class="stack">
 <span class="brandline"><i class="sw" style="background:${c.color}"></i>${esc(c.label)}sko fra ${esc(m.brand)}</span>
 <h1>${esc(m.name)}</h1>
@@ -300,7 +300,7 @@ ${rich.specs && rich.specs.length ? '<dl class="facts">' + rich.specs.map(x => `
 <table class="res"><thead><tr><th>Variant</th><th class="n">Veiledende</th><th class="n">kr/km</th><th class="n">Dagens pris</th></tr></thead><tbody>${priceRows}</tbody></table>
 <p class="small">${allApprox ? (rich && rich.priceSrc ? esc(rich.priceSrc) + '. ' : '') + 'Prisen er omregnet fra euro og kan avvike.' : 'Veiledende pris (ordinær pris uten tilbud) fra ' + esc(rows[0].src || 'norske forhandlere') + ', sjekket ' + esc(PRICES_SOURCE.date) + '.'} Finner du skoen billigere på tilbud, kan du regne ut din egen kilometerpris under.</p></div>
 <div class="block"><h2>Levetid</h2>${lifeText}
-<p class="small">Hvor lenge en sko varer, avhenger mye av vekt, underlag og løpsstil. <a href="/#metode">Les hvordan vi regner</a> eller <a href="/guide/levetid-lopesko/">hvor lenge løpesko holder</a>.</p></div>
+<p class="small">Hvor lenge en sko varer, avhenger mye av vekt, underlag og løpsstil. <a href="/rangering/#metode">Les hvordan vi regner</a> eller <a href="/guide/levetid-lopesko/">hvor lenge løpesko holder</a>.</p></div>
 ${richHtml}
 ${specHtml}
 ${pairHtml}
@@ -317,7 +317,7 @@ ${brandHtml}
 <label for="ck">Levetid i km<input id="ck" type="number" min="1" step="10" inputmode="numeric" value="${km}"></label></div>
 <p class="calc-result"><b id="cr">${kr(perKm(best), 2)}<small> kr/km</small></b></p>
 <p class="small" id="cm">Midten av ${c.many} ligger på ${kr(med, 2)} kr/km.</p></div>
-<div class="stack"><h3>${esc(altTitle)}</h3>${altHtml}<p class="small"><a href="/#skoene">Se hele rangeringen</a></p></div>
+<div class="stack"><h3>${esc(altTitle)}</h3>${altHtml}<p class="small"><a href="/rangering/">Se hele rangeringen</a></p></div>
 </aside></div></main>
 <script>(function(){var p=document.getElementById('cp'),k=document.getElementById('ck'),r=document.getElementById('cr'),m=document.getElementById('cm'),med=${med.toFixed(4)};
 function u(){var v=(+p.value)/(+k.value);if(!isFinite(v)||v<=0){r.innerHTML='–';return;}r.innerHTML=v.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:2})+'<small> kr/km</small>';
@@ -412,7 +412,7 @@ const pairLinks = keys => { const seen = new Set();
 <div class="block"><h2>Sammenligninger</h2><ul class="plain links">${pairLinks(SUPER)}</ul></div>
 </div>
 <aside class="m-side">${fit}
-<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/guide/maraton-supersko/">Hva koster et maraton i supersko?</a></li><li><a href="/#skoene">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/guide/maraton-supersko/">Hva koster et maraton i supersko?</a></li><li><a href="/rangering/">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign supertrenerne i verktøyet</a></li></ul></div>
 </aside></div></main>`;
     guide('supertrenere', { title: 'Supertrenere: pris per km og sammenligning | KmPris', name: 'Supertrenere',
       desc: `Supertrenere sammenlignet: ${list.map(x => x.m.name).join(', ')}. Veiledende pris, levetid, vekt og pris per kilometer side om side.`, body });
@@ -454,7 +454,7 @@ const pairLinks = keys => { const seen = new Set();
 </div>
 <aside class="m-side">${fit}
 <div class="calc"><h3>Hold telling</h3><p class="small">I <a href="/min-skopark/">Min skopark</a> kan du legge inn skoene dine og kilometerne du har løpt. Da ser du hva de faktisk koster deg per km, og når de nærmer seg slutten. Bruker du Strava eller en GPS-klokke, kan du også registrere skoene som utstyr der.</p></div>
-<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/#metode">Slik regner KmPris</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/guide/maraton-supersko/">Hva koster et maraton i supersko?</a></li><li><a href="/#skoene">Hele rangeringen</a></li></ul></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/rangering/#metode">Slik regner KmPris</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/guide/maraton-supersko/">Hva koster et maraton i supersko?</a></li><li><a href="/rangering/">Hele rangeringen</a></li></ul></div>
 </aside></div></main>`;
   guide('levetid-lopesko', { title: 'Hvor lenge holder løpesko? Levetid i km | KmPris', name: 'Levetid',
     desc: `Hvor mange km holder løpesko? Treningssko ca. ${LIFE.daglig.km} km, terrengsko ${LIFE.terreng.km} km og konkurransesko ${LIFE.konk.km} km. Se hvilke sko som varer lengst i lab-testene.`, body });
@@ -488,7 +488,7 @@ const pairLinks = keys => { const seen = new Set();
 <p>Bruker du konkurranseskoene på langturer også, går de raskere opp. En langtur på 30 km koster da omtrent like mye per kilometer som selve løpet. Vil du ha superskum på trening, er en <a href="/guide/supertrenere/">supertrener</a> ofte billigere per km.</p></div>
 </div>
 <aside class="m-side">${fit}
-<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/#skoene">Hele rangeringen</a></li></ul></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/guide/supertrenere/">Supertrenere: pris per km</a></li><li><a href="/rangering/">Hele rangeringen</a></li></ul></div>
 </aside></div></main>`;
     guide('maraton-supersko', { title: 'Hva koster et maraton i supersko? | KmPris', name: 'Maraton i supersko',
       desc: `Et maraton i konkurransesko koster ${kr(cheap.pk * MAR, 0)}–${kr(dear.pk * MAR, 0)} kr i skoslitasje. Se pris per maraton og hvor mange løp hver konkurransesko holder.`, body });
@@ -501,7 +501,7 @@ const pairLinks = keys => { const seen = new Set();
   const body = `<main class="wrap"><div class="block"><h1>Fant ikke siden</h1>
 <p class="lede" id="nf-msg">Adressen finnes ikke på KmPris. Kanskje skoen har fått ny versjon, eller den er tatt ut av rangeringen til vi har en bekreftet veiledende pris.</p>
 <ul class="plain links" id="nf-hits"></ul>
-<p><a href="/#skoene"><b>Se hele rangeringen</b></a> · <a href="/sammenlign/">Sammenlign sko</a> · <a href="/">Til forsiden</a></p></div></main>
+<p><a href="/rangering/"><b>Se hele rangeringen</b></a> · <a href="/sammenlign/">Sammenlign sko</a> · <a href="/">Til forsiden</a></p></div></main>
 <script>(function(){var M=${JSON.stringify(list).replace(/</g, '\\u003c')};
 var p=location.pathname,m=p.match(/^\\/sammenlign\\/(.+?)-vs-(.+?)\\/?$/);
 function hits(slug){var w=slug.split('-'),best=[];M.forEach(function(x){var n=0,xs=x.s.split('-');for(var i=0;i<w.length&&i<xs.length&&w[i]===xs[i];i++)n++;if(n>=2||(n>=1&&w.length===1))best.push([n,x]);});

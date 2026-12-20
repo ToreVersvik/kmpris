@@ -41,6 +41,8 @@ automatisk av GitHub Pages fra `main` til https://kmpris.no.
 - `logg/levetid.csv`: anonyme levetider fra lesere som pensjonerer sko i Min skopark.
 - `logg/forslag.md`: forslag fra leserne som er behandlet (ett per linje med dato og utfall).
 - `verktoy/sjekk.py`: kvalitetssjekk i Playwright. Skriver `OK` når alt er i orden.
+- `verktoy/forhandsrender.py`: fyller `#app` i `index.html` med forsiden og lager `rangering/index.html` (hele rangeringen og metoden), slik at teksten står i HTML også uten JavaScript. Kjøres automatisk av bygg.py og oppdater.py og krever Playwright.
+- `kilde/statisk/`: håndskrevne sider (f.eks. `guide/`, testguidene) som kopieres inn og legges i nettkartet ved hvert bygg. Rediger dem her, ikke i `guide/`.
 - `verktoy/oppgavetekst.py`: skriver hele teksten til den planlagte oppgaven, med alle Prisjakt-adresser.
   Adressene må stå i oppgaveteksten for at WebFetch skal hente dem uten manuell godkjenning.
 - `logg/`: én rapport og én prisfil per oppdatering.
@@ -90,7 +92,7 @@ automatisk av GitHub Pages fra `main` til https://kmpris.no.
    - Ellers: hent ny laveste pris på Prisradar som i 3b og kjør `python3 verktoy/reserve.py pris "Merke|Modell|G" <pris> [ny url]`.
      Nekter verktøyet (hopp over 45 %), eller finnes ingen pris, la den stå og nevn det i rapporten.
    Rapporten fra oppdater.py lister alle ca.-priser og merker dem som er over 28 dager gamle.
-4. `python3 verktoy/oppdater.py logg/priser-ÅÅÅÅ-MM-DD.json`. Ved kode 2: ikke publiser, meld fra.
+4. `pip install playwright` hvis den mangler (forhåndsrenderingen trenger den). Deretter `python3 verktoy/oppdater.py logg/priser-ÅÅÅÅ-MM-DD.json`. Ved kode 2: ikke publiser, meld fra.
 5. `pip install playwright` hvis den mangler, deretter `python3 verktoy/sjekk.py`. Hvis ikke `OK`: `git checkout -- kilde index.html`, ikke publiser, meld fra med feilene.
 6. Commit `kilde/data.js`, `kilde/reserve.json`, `kilde/spesifikasjoner.json`, `index.html`, `sko/`, `min-skopark/`, `sammenlign/`, `assets/`, `sitemap.xml` og `logg/` med meldingen `Prisoppdatering ÅÅÅÅ-MM-DD` og push til `main`.
 6b. Kjør `python3 verktoy/oppgavetekst.py`. Er id-ene endret, send utskriften til Tore og be ham lime den inn som ny tekst i den planlagte oppgaven «KmPris prisoppdatering» (en kjøring kan ikke endre oppgaven selv).
