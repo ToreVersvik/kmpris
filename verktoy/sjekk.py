@@ -27,6 +27,15 @@ with sync_playwright() as p:
     for i in ['hjem','skoene','kjop']:
         m.goto(f + '#' + i); m.wait_for_timeout(300)
         if m.evaluate('document.documentElement.scrollWidth>window.innerWidth+1'): problems.append(f'mobil {i}: sidescroll')
+    # Uten JavaScript: forsiden og /rangering/ skal ha tekst i HTML (verktoy/forhandsrender.py)
+    nj = b.new_context(java_script_enabled=False).new_page()
+    for rel, need in [('index.html', 300), (os.path.join('rangering', 'index.html'), 2000)]:
+        fp = os.path.join(root, rel)
+        if not os.path.exists(fp): problems.append(f'uten JS: mangler {rel}'); continue
+        nj.goto('file://' + fp)
+        if len(nj.inner_text('#app').split()) < need: problems.append(f'uten JS: {rel} har for lite tekst')
+        if not nj.locator('#app h1').count(): problems.append(f'uten JS: {rel} mangler h1')
+    if nj.locator('#metode').count() != 1 or nj.locator('a.lrow').count() < 100: problems.append('uten JS: /rangering/ mangler metode eller rader')
     import glob, re as _re
     pages = sorted(glob.glob(os.path.join(root, 'sko', '*', 'index.html')))
     if len(pages) < 150: problems.append(f'bare {len(pages)} skosider')

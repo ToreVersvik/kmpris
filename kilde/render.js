@@ -397,6 +397,7 @@ function privacyPage(){
 
 function render(){
   var id=(location.hash||'#hjem').slice(1); if(!id)id='hjem';
+  if(!location.hash&&/^\/rangering\/?$/.test(location.pathname))id='skoene'; // egen side for rangeringen, se verktoy/forhandsrender.py
   var app=document.getElementById('app'), nav='', target=null;
   var m=model(id);
   if(m){app.innerHTML=modelPage(m);updateCalc();}
