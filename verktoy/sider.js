@@ -501,6 +501,46 @@ const pairLinks = keys => { const seen = new Set();
   }
 }
 
+// Løpesko for nybegynnere (januar-guiden i markedsplanen 2027)
+{
+  const all = [...INFO.values()].filter(x => x.g === 'daglig').sort((a, b) => a.pk - b.pk);
+  const list = all.slice(0, 10);
+  const stab = all.filter(x => x.best.cat === 'stabil').slice(0, 3);
+  if (list.length >= 5) {
+    const cheap = list[0], medD = median(byGroup.daglig);
+    const type = x => x.best.cat === 'stabil' ? 'Stabil' : 'Nøytral';
+    const rows = list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a><br><span class="small">${type(x)}</span></td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td><td class="n"><b>${kr(x.pk, 2)}</b></td></tr>`).join('');
+    const body = `<main class="wrap">
+<p class="crumb"><a href="/">KmPris</a> › Nybegynnere</p>
+<div class="stack"><h1>Løpesko for nybegynnere: billigst per kilometer</h1>
+<p class="lede">Skal du begynne å løpe, trenger du ikke den dyreste skoen. Du trenger én god treningssko som passer foten din og tåler mange turer. Her er treningsskoene som koster minst per kilometer, og hva du bør tenke på før du kjøper.</p></div>
+<div class="m-grid"><div>
+<div class="block"><h2>Kort fortalt</h2><ul class="plain">
+<li><b>${esc(cheap.label)}</b> er treningsskoen med lavest pris per kilometer: ${kr(cheap.pk, 2)} kr, regnet med ${cheap.km} km levetid.</li>
+<li>Midten av alle treningsskoene ligger på ${kr(medD, 2)} kr/km.</li>
+<li>Som nybegynner holder det med én vanlig treningssko. Konkurransesko og platesko er laget for fart, ikke for å vare, og koster mye mer per km.</li>
+<li>Løper du tre turer à 5 km i uka, holder en treningssko på ${cheap.km} km i omtrent ${Math.round(cheap.km / 15)} uker.</li></ul></div>
+<div class="block"><h2>De 10 billigste treningsskoene per km</h2>
+<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Sko</th><th class="n">Veil. pris</th><th class="n">Levetid</th><th class="n">kr/km</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="small">Veiledende pris (ordinær pris uten tilbud) per ${esc(PRICES_SOURCE.date)}, laveste av herre- og damemodell der begge finnes. Levetiden er vårt anslag, justert etter lab-målinger av yttersålen der de finnes. Nøytral og stabil er skotypen. <a href="/rangering/#metode">Slik regner KmPris</a>.</p></div>
+${stab.length ? `<div class="block"><h2>Trenger du støtte?</h2>
+<p>Stabile sko har litt fastere materiale eller bredere plattform som skal begrense at foten ruller innover. De fleste nybegynnere klarer seg fint med en nøytral sko. Har du hatt vondt i knær eller legger når du har gått eller løpt før, kan det være verdt å prøve en stabil sko i butikken. Billigst per km blant de stabile: ${stab.map(x => `<a href="/sko/${x.m.slug}/">${esc(x.label)}</a> (${kr(x.pk, 2)} kr/km)`).join(', ')}.</p></div>` : ''}
+<div class="block"><h2>Slik velger du første løpesko</h2><ul class="plain">
+<li><b>Passform først.</b> Det skal være en tommelbredde foran stortåa, og hælen skal sitte fast uten å gnage. En sko som gir gnagsår, blir dyr uansett pris.</li>
+<li><b>Prøv sent på dagen.</b> Føttene hovner litt utover dagen og når du løper. Ta med sokkene du skal løpe i.</li>
+<li><b>Velg en vanlig treningssko.</b> Den har nok demping til rolige turer og tåler flest kilometer.</li>
+<li><b>Fjorårsmodellen er ofte et godt kjøp.</b> Forskjellen mellom to versjoner er som regel liten, og prisen kan være lavere.</li>
+<li><b>Hold telling.</b> Etter noen hundre km er det lurt å kjenne etter om dempingen er flat. <a href="/guide/levetid-lopesko/">Slik ser du at skoen er slitt</a>.</li></ul></div>
+</div>
+<aside class="m-side">${fit}
+<div class="calc"><h3>Hold telling</h3><p class="small">I <a href="/min-skopark/">Min skopark</a> kan du legge inn skoene og kilometerne dine og se hva de faktisk koster deg per km.</p></div>
+<div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/#velg">Slik velger du riktig sko</a></li><li><a href="/rangering/">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.slice(0, 4).map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign de fire billigste</a></li></ul></div>
+</aside></div></main>`;
+    guide('lopesko-nybegynner', { title: 'Løpesko for nybegynnere: billigst per km | KmPris', name: 'Nybegynnere',
+      desc: `Første løpesko? ${cheap.label} er billigst per km blant treningsskoene (${kr(cheap.pk, 2)} kr). Se de 10 billigste og hvordan du velger riktig sko.`, body });
+  }
+}
+
 // --- 404-side (GitHub Pages viser /404.html for adresser som ikke finnes) ---
 {
   const list = [...models.values()].map(m => ({ s: m.slug, l: m.brand + ' ' + m.name })).sort((a, b) => a.l.localeCompare(b.l, 'nb'));
