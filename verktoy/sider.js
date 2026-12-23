@@ -107,7 +107,13 @@ const addPair = (A, B, kind) => {
   // 3) Faste par som folk søker på (trender: supertrenere, kinesiske merker). Hoppes over hvis en sko mangler.
   const bySlug = new Map(all.map(x => [x.m.slug, x]));
   [['asics-superblast-3', 'adidas-adizero-evo-sl'], ['adidas-adizero-evo-sl', 'asics-novablast-6'], ['asics-novablast-6', 'nike-pegasus-42'],
-   ['li-ning-red-hare-8-pro', 'nike-pegasus-42'], ['xtep-160x-7-0-pro', 'nike-vaporfly-4']]
+   ['li-ning-red-hare-8-pro', 'nike-pegasus-42'], ['xtep-160x-7-0-pro', 'nike-vaporfly-4'],
+   // Klassiske sammenligninger som folk søker på (lagt til 23.12.2026)
+   ['brooks-ghost-18', 'hoka-clifton-11'], ['hoka-clifton-11', 'nike-pegasus-42'], ['asics-gel-nimbus-28', 'hoka-clifton-11'],
+   ['asics-novablast-6', 'hoka-mach-7'], ['nike-pegasus-42', 'nike-vomero-18'], ['asics-gel-kayano-33', 'asics-gt-2000-15'],
+   ['asics-gel-kayano-33', 'brooks-adrenaline-gts-25'], ['asics-gel-cumulus-28', 'nike-pegasus-42'], ['asics-gel-cumulus-28', 'asics-gel-nimbus-28'],
+   ['nike-alphafly-3', 'nike-vaporfly-4'], ['hoka-bondi-9', 'hoka-clifton-11'], ['hoka-speedgoat-7', 'salomon-speedcross-6'],
+   ['asics-gel-cumulus-28', 'brooks-ghost-18']]
     .forEach(([x, y]) => { if (bySlug.has(x) && bySlug.has(y)) addPair(bySlug.get(x), bySlug.get(y), 'konkurrent'); });
 }
 const pairSlug = p => p.a.m.slug + '-vs-' + p.b.m.slug;
