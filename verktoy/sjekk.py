@@ -1,7 +1,125 @@
-"""Kvalitetssjekk av index.html. Skriver 'OK' og avslutter med kode 0 hvis alt er i orden."""
-import os, sys
+"""Kvalitetssjekk av hele kmpris.no. Skriver 'OK' og avslutter med kode 0 hvis alt er i orden.
+
+Testene (antall feil per test skrives ut til slutt):
+  a  interne lenker som ikke virker (alle statiske sider, ankere og sitemap.xml)
+  b  hver skoside har pris, levetid og kr per km
+  c  canonical, tittel og beskrivelse finnes, er riktige og ikke duplisert
+  d  forsiden (og /rangering/) viser innhold uten JavaScript
+  e  dupliserte sider eller sko (data.js, sammenligninger, innhold, sitemap)
+  app  appen i index.html (ruter, tomme sider, mobil, JS-feil)
+"""
+import os, sys, re, glob, html, json, hashlib, subprocess, collections
 from playwright.sync_api import sync_playwright
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = 'https://kmpris.no/'
+
+
+def statiske_tester(root):
+    """Test a, b, c og e. Leser HTML-filene direkte, uten nettleser."""
+    P = collections.defaultdict(list)
+    rel = lambda fp: os.path.relpath(fp, root).replace(os.sep, '/')
+    files = sorted(f for f in glob.glob(os.path.join(root, '**', '*.html'), recursive=True)
+                   if not rel(f).startswith(('kilde/', '.git/')) and not os.path.basename(f).startswith('google'))
+    strip = lambda t: re.sub(r'<script\b[^>]*>.*?</script>', '', t, flags=re.S | re.I)
+    text = {fp: open(fp, encoding='utf-8').read() for fp in files}
+    ids = {}
+    def ids_of(fp):
+        if fp not in ids:
+            ids[fp] = set(re.findall(r'\bid="([^"]+)"', text.get(fp) or open(fp, encoding='utf-8').read()))
+        return ids[fp]
+    def target_of(fp, path):
+        if path.startswith('/'): tg = os.path.join(root, path.lstrip('/'))
+        elif path == '': tg = fp
+        else: tg = os.path.normpath(os.path.join(os.path.dirname(fp), path))
+        if path.endswith('/') or os.path.isdir(tg): tg = os.path.join(tg, 'index.html')
+        return tg
+
+    # a) interne lenker
+    for fp in files:
+        for h in re.findall(r'<a\b[^>]*?\bhref="([^"]*)"', strip(text[fp])):
+            h = html.unescape(h).strip()
+            if not h or re.match(r'^([a-z]+:|//)', h, re.I): continue
+            path, _, frag = h.partition('#'); path = path.split('?')[0]
+            tg = target_of(fp, path)
+            if not os.path.exists(tg): P['a'].append(f'{rel(fp)}: lenke {h} går til en side som ikke finnes'); continue
+            # Forsiden er en app med hash-ruter (testes i app-delen), andre sider har faste ankere
+            if frag and rel(tg) != 'index.html' and frag not in ids_of(tg):
+                P['a'].append(f'{rel(fp)}: lenke {h}: ankeret #{frag} finnes ikke')
+    sm = open(os.path.join(root, 'sitemap.xml'), encoding='utf-8').read()
+    locs = re.findall(r'<loc>(.*?)</loc>', sm)
+    for u in locs:
+        if not u.startswith(SITE): P['a'].append(f'sitemap: {u} er ikke på kmpris.no'); continue
+        if not os.path.exists(target_of(root, '/' + u[len(SITE):])): P['a'].append(f'sitemap: {u} finnes ikke')
+
+    # b) skosidene: pris, levetid og kr per km
+    sko = sorted(glob.glob(os.path.join(root, 'sko', '*', 'index.html')))
+    for fp in sko:
+        t = strip(text[fp]); n = rel(fp)
+        if not re.search(r'class="bib-num">\s*\d+,\d{2}\s*<small>kr/km', t): P['b'].append(f'{n}: mangler kr per km')
+        if not re.search(r'<h2>Priser</h2>.*?<td class="n">(?:ca\. )?\d[\d\s\u00a0]* kr</td>', t, re.S): P['b'].append(f'{n}: mangler pris')
+        if not re.search(r'<h2>Levetid</h2>\s*<p>[^<]*<b>\d[\d\s\u00a0]* km</b>', t): P['b'].append(f'{n}: mangler levetid')
+
+    # c) canonical, tittel og beskrivelse
+    meta = {}
+    for fp in files:
+        n = rel(fp)
+        if n == '404.html': continue  # 404-siden skal ikke indekseres
+        t = text[fp]
+        ti = [html.unescape(x).strip() for x in re.findall(r'<title>(.*?)</title>', t, re.S)]
+        de = [html.unescape(x).strip() for x in re.findall(r'<meta name="description" content="([^"]*)"', t)]
+        ca = re.findall(r'<link rel="canonical" href="([^"]*)"', t)
+        if len(ti) != 1 or not ti[0]: P['c'].append(f'{n}: mangler tittel eller har flere')
+        if len(de) != 1 or len(de[0]) < 50: P['c'].append(f'{n}: mangler beskrivelse, har flere eller er under 50 tegn')
+        want = SITE + ('' if n == 'index.html' else n[:-len('index.html')])
+        if len(ca) != 1: P['c'].append(f'{n}: mangler canonical eller har flere')
+        elif ca[0] != want: P['c'].append(f'{n}: canonical {ca[0]}, skulle vært {want}')
+        meta[n] = (ti[0] if ti else '', de[0] if de else '', ca[0] if ca else '')
+    for k, navn in enumerate(['tittel', 'beskrivelse', 'canonical']):
+        seen = collections.defaultdict(list)
+        for n, v in meta.items():
+            if v[k]: seen[v[k]].append(n)
+        for v, ns in seen.items():
+            if len(ns) > 1: P['c'].append(f'samme {navn} på {len(ns)} sider ({", ".join(ns[:3])}): {v[:70]}')
+
+    # e) dupliserte sider eller sko
+    try:
+        js = ('const fs=require("fs"),vm=require("vm"),c={};vm.createContext(c);'
+              'vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+";this.R=SHOES_RAW;this.V=Object.keys(VEIL);",c);'
+              'console.log(JSON.stringify({R:c.R,V:c.V}))')
+        d = json.loads(subprocess.run(['node', '-e', js, os.path.join(root, 'kilde', 'data.js')],
+                                      capture_output=True, text=True, check=True).stdout)
+        rows = collections.Counter((r[0], r[1], r[3]) for r in d['R'])
+        P['e'] += [f'data.js: {b} {m} ({g}) står {c} ganger i SHOES_RAW' for (b, m, g), c in rows.items() if c > 1]
+        slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower().replace('æ', 'ae').replace('ø', 'o').replace('å', 'a')).strip('-')
+        names = collections.defaultdict(set)
+        for r in d['R']: names[slug(r[0] + ' ' + r[1])].add(r[0] + ' ' + r[1])
+        P['e'] += [f'data.js: ulike navn gir samme skoside /sko/{s}/: {sorted(v)}' for s, v in names.items() if len(v) > 1]
+        near = collections.defaultdict(set)
+        for s in names: near[re.sub(r'-0(?=-|$)', '', s)].add(s)
+        P['e'] += [f'data.js: trolig samme sko under flere navn: {sorted(v)}' for v in near.values() if len(v) > 1]
+    except Exception as ex:
+        d = None; P['e'].append(f'data.js kunne ikke leses med node: {ex}')
+    raw = open(os.path.join(root, 'kilde', 'data.js'), encoding='utf-8').read()
+    m = re.search(r'var VEIL = \{(.*?)\n\};', raw, re.S)
+    if m:
+        keys = collections.Counter(re.findall(r'^\s*"([^"]+)"\s*:', m.group(1), re.M))
+        P['e'] += [f'data.js: VEIL har {k} {c} ganger (bare den siste brukes)' for k, c in keys.items() if c > 1]
+    pairs = {os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(root, 'sammenlign', '*-vs-*', 'index.html'))}
+    for p in sorted(pairs):
+        a, b = p.split('-vs-', 1)
+        if a == b: P['e'].append(f'sammenlign/{p}: sammenligner skoen med seg selv')
+        elif b + '-vs-' + a in pairs and a < b: P['e'].append(f'sammenlign/{p} finnes også motsatt vei')
+    body = collections.defaultdict(list)
+    for fp in files:
+        mm = re.search(r'<main\b.*?</main>', text[fp], re.S)
+        if mm: body[hashlib.md5(mm.group(0).encode()).hexdigest()].append(rel(fp))
+    P['e'] += [f'samme innhold på {len(v)} sider: {", ".join(v[:4])}' for v in body.values() if len(v) > 1]
+    P['e'] += [f'sitemap: {u} står {c} ganger' for u, c in collections.Counter(locs).items() if c > 1]
+    info = f'{len(files)} sider, {len(sko)} skosider, {len(pairs)} sammenligninger, {len(locs)} adresser i sitemap'
+    return P, info
+
+
+P, info = statiske_tester(root)
 f = 'file://' + os.path.join(root, 'index.html')
 ids = ['hjem','skoene','metode','velg','storrelse','kjop','om','personvern','red-hare-8-pro','red-hare-7-pro','feidian-challenge',
        'feidian-5-elite','xtep-airflow-2','xtep-pivot-3','xtep-360x-3-lite','xtep-260x-3','xtep-160x-7-pro']
@@ -27,16 +145,19 @@ with sync_playwright() as p:
     for i in ['hjem','skoene','kjop']:
         m.goto(f + '#' + i); m.wait_for_timeout(300)
         if m.evaluate('document.documentElement.scrollWidth>window.innerWidth+1'): problems.append(f'mobil {i}: sidescroll')
-    # Uten JavaScript: forsiden og /rangering/ skal ha tekst i HTML (verktoy/forhandsrender.py)
+    # d) Uten JavaScript: forsiden og /rangering/ skal ha tekst i HTML (verktoy/forhandsrender.py)
     nj = b.new_context(java_script_enabled=False).new_page()
     for rel, need in [('index.html', 300), (os.path.join('rangering', 'index.html'), 2000)]:
         fp = os.path.join(root, rel)
-        if not os.path.exists(fp): problems.append(f'uten JS: mangler {rel}'); continue
+        if not os.path.exists(fp): P['d'].append(f'uten JS: mangler {rel}'); continue
         nj.goto('file://' + fp)
-        if len(nj.inner_text('#app').split()) < need: problems.append(f'uten JS: {rel} har for lite tekst')
-        if not nj.locator('#app h1').count(): problems.append(f'uten JS: {rel} mangler h1')
-    if nj.locator('#metode').count() != 1 or nj.locator('a.lrow').count() < 100: problems.append('uten JS: /rangering/ mangler metode eller rader')
-    import glob, re as _re
+        if len(nj.inner_text('#app').split()) < need: P['d'].append(f'uten JS: {rel} har for lite tekst')
+        if not nj.locator('#app h1').count(): P['d'].append(f'uten JS: {rel} mangler h1')
+        if rel == 'index.html':
+            if nj.locator('#app a[href^="/sko/"]').count() < 10: P['d'].append('uten JS: forsiden lenker til færre enn 10 skosider')
+            if not nj.locator('#app a[href="/rangering/"]').count(): P['d'].append('uten JS: forsiden lenker ikke til /rangering/')
+    if nj.locator('#metode').count() != 1 or nj.locator('a.lrow').count() < 100: P['d'].append('uten JS: /rangering/ mangler metode eller rader')
+    _re = re
     pages = sorted(glob.glob(os.path.join(root, 'sko', '*', 'index.html')))
     if len(pages) < 150: problems.append(f'bare {len(pages)} skosider')
     pairs = sorted(glob.glob(os.path.join(root, 'sammenlign', '*-vs-*', 'index.html')))
@@ -48,6 +169,12 @@ with sync_playwright() as p:
             if bad in _re.sub(r'<script>.*?</script>', '', t, flags=_re.S): problems.append(f'{os.path.basename(os.path.dirname(fp))}: {bad}')
     b.close()
 problems += ['JS-feil: ' + e for e in errs]
-if problems:
-    print('FEIL:'); print('\n'.join(problems)); sys.exit(1)
+P['app'] += problems
+navn = {'a': 'interne lenker', 'b': 'skosider: pris, levetid, kr/km', 'c': 'canonical, tittel, beskrivelse',
+        'd': 'forsiden uten JavaScript', 'e': 'duplikater', 'app': 'appen (index.html)'}
+print(info)
+for k in navn: print(f'  {k} {navn[k]}: {len(P[k])} feil')
+alle = [f'[{k}] {x}' for k in navn for x in P[k]]
+if alle:
+    print('FEIL:'); print('\n'.join(alle)); sys.exit(1)
 print('OK')

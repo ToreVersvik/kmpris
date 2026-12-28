@@ -40,7 +40,7 @@ automatisk av GitHub Pages fra `main` til https://kmpris.no.
 - `min-skopark/index.html`: Min skopark, bygget av `verktoy/sider.js` fra `kilde/skopark.html`. Lagrer bare i leserens nettleser.
 - `logg/levetid.csv`: anonyme levetider fra lesere som pensjonerer sko i Min skopark.
 - `logg/forslag.md`: forslag fra leserne som er behandlet (ett per linje med dato og utfall).
-- `verktoy/sjekk.py`: kvalitetssjekk i Playwright. Skriver `OK` når alt er i orden.
+- `verktoy/sjekk.py`: kvalitetssjekk av hele siden (Playwright og node): a) interne lenker og sitemap, b) pris, levetid og kr/km på skosidene, c) canonical, tittel og beskrivelse, d) forsiden uten JavaScript, e) duplikater. Skriver antall feil per test og `OK` når alt er i orden.
 - `verktoy/forhandsrender.py`: fyller `#app` i `index.html` med forsiden og lager `rangering/index.html` (hele rangeringen og metoden), slik at teksten står i HTML også uten JavaScript. Kjøres automatisk av bygg.py og oppdater.py og krever Playwright.
 - `kilde/statisk/`: håndskrevne sider (f.eks. `guide/`, testguidene) som kopieres inn og legges i nettkartet ved hvert bygg. Rediger dem her, ikke i `guide/`.
 - `verktoy/oppgavetekst.py`: skriver hele teksten til den planlagte oppgaven, med alle Prisjakt-adresser.
