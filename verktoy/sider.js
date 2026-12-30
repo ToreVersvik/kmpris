@@ -336,7 +336,7 @@ p.addEventListener('input',u);k.addEventListener('input',u);})();</script>`;
   const pk = kr(perKm(best), 2);
   const html = page({ title: fitTitle(`${fullName}: ${pk} kr per km | KmPris`, `${fullName}: ${pk} kr per km`, `${m.name}: ${pk} kr per km`),
     desc: fitDesc(desc, ' Priser, levetid og tester.'), url, body, img: m.slug,
-    ld: crumbs([['KmPris', BASE + '/'], [fullName, url]]) });
+    ld: crumbs([['KmPris', BASE + '/'], ['Rangering', BASE + '/rangering/'], [fullName, url]]) });
   fs.mkdirSync(path.join(root, 'sko', m.slug), { recursive: true });
   fs.writeFileSync(path.join(root, 'sko', m.slug, 'index.html'), html);
   urls.push(url); count++;
@@ -384,7 +384,7 @@ const guide = (slug, { title, desc, name, body }) => {
   const url = `${BASE}/guide/${slug}/`;
   fs.mkdirSync(path.join(root, 'guide', slug), { recursive: true });
   fs.writeFileSync(path.join(root, 'guide', slug, 'index.html'), page({ title, desc: fitDesc(desc), url, body, nav: 'guide',
-    ld: crumbs([['KmPris', BASE + '/'], [name, url]]) }));
+    ld: crumbs([['KmPris', BASE + '/'], ['Guider', BASE + '/guide/'], [name, url]]) }));
   urls.push(url);
 };
 fs.rmSync(path.join(root, 'guide'), { recursive: true, force: true });
@@ -402,7 +402,7 @@ const pairLinks = keys => { const seen = new Set();
     const rows = list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a></td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td><td class="n"><b>${kr(x.pk, 2)}</b></td>`
       + `<td class="n">${x.sp && x.sp.vekt_g ? n1(x.sp.vekt_g) + ' g' : '–'}</td><td class="n">${x.sp && x.sp.hael_mm ? n1(x.sp.hael_mm) + ' mm' : '–'}</td><td>${esc(plate(x.sp))}</td></tr>`).join('');
     const body = `<main class="wrap">
-<p class="crumb"><a href="/">KmPris</a> › Supertrenere</p>
+<p class="crumb"><a href="/">KmPris</a> › <a href="/guide/">Guider</a> › Supertrenere</p>
 <div class="stack"><h1>Supertrenere: hva koster de per kilometer?</h1>
 <p class="lede">Supertrenere er treningssko med spenstig superskum og høy såle, men uten karbonplate. De er laget for både rolige turer og tempo, og er blant de mest omtalte løpeskoene i 2026. Her er de vi har i rangeringen, regnet i pris per kilometer.</p></div>
 <div class="m-grid"><div>
@@ -436,7 +436,7 @@ const pairLinks = keys => { const seen = new Set();
     `<tr><td><a href="/sko/${o.x.m.slug}/">${esc(o.x.label)}</a><br><span class="small">${esc(CAT[o.x.g].label)}</span></td><td class="n">${LIFE[o.x.best.cat].km} km</td><td class="n">${o.x.km} km</td><td class="n">${kr(o.a.w, 1)} mm</td></tr>`).join('')}</tbody></table></div>`;
   const lifeRows = Object.keys(LIFE).map(k => `<tr><td>${esc(LIFE[k].label)}</td><td>${esc(LIFE[k].range)}</td><td class="n">${LIFE[k].km} km</td></tr>`).join('');
   const body = `<main class="wrap">
-<p class="crumb"><a href="/">KmPris</a> › Levetid</p>
+<p class="crumb"><a href="/">KmPris</a> › <a href="/guide/">Guider</a> › Levetid</p>
 <div class="stack"><h1>Hvor lenge holder løpesko?</h1>
 <p class="lede">De fleste løpesko holder mellom 300 og 800 kilometer. Konkurransesko med superskum slites raskest, vanlige treningssko lengst. Her er tallene KmPris regner med, og hvordan du ser at skoen er slitt.</p></div>
 <div class="m-grid"><div>
@@ -478,7 +478,7 @@ const pairLinks = keys => { const seen = new Set();
     const medK = median(byGroup.konk);
     const rows = list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a></td><td class="n">${kr(x.pk * MAR, 0)} kr</td><td class="n">${kr(x.km / MAR, 1)}</td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td></tr>`).join('');
     const body = `<main class="wrap">
-<p class="crumb"><a href="/">KmPris</a> › Maraton i supersko</p>
+<p class="crumb"><a href="/">KmPris</a> › <a href="/guide/">Guider</a> › Maraton i supersko</p>
 <div class="stack"><h1>Hva koster et maraton i supersko?</h1>
 <p class="lede">Konkurransesko med karbonplate og superskum koster ofte over 3 000 kr og holder rundt ${LIFE.konk.km} km. Deler du prisen på levetiden, får du hva selve maratonløpet koster deg i skoslitasje.</p></div>
 <div class="m-grid"><div>
@@ -513,7 +513,7 @@ const pairLinks = keys => { const seen = new Set();
     const type = x => x.best.cat === 'stabil' ? 'Stabil' : 'Nøytral';
     const rows = list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a><br><span class="small">${type(x)}</span></td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td><td class="n"><b>${kr(x.pk, 2)}</b></td></tr>`).join('');
     const body = `<main class="wrap">
-<p class="crumb"><a href="/">KmPris</a> › Nybegynnere</p>
+<p class="crumb"><a href="/">KmPris</a> › <a href="/guide/">Guider</a> › Nybegynnere</p>
 <div class="stack"><h1>Løpesko for nybegynnere: billigst per kilometer</h1>
 <p class="lede">Skal du begynne å løpe, trenger du ikke den dyreste skoen. Du trenger én god treningssko som passer foten din og tåler mange turer. Her er treningsskoene som koster minst per kilometer, og hva du bør tenke på før du kjøper.</p></div>
 <div class="m-grid"><div>
