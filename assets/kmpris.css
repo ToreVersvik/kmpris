@@ -36,7 +36,7 @@ ul.plain{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px
 nav.main{display:flex;gap:4px;flex-wrap:wrap}
 nav.main a{text-decoration:none;font-size:15px;font-weight:500;color:var(--head-ink);opacity:.72;padding:6px 10px}
 nav.main a:hover{opacity:1}
-nav.main a[aria-current="page"]{opacity:1;box-shadow:inset 0 -3px 0 var(--red)}
+nav.main a[aria-current]{opacity:1;box-shadow:inset 0 -3px 0 var(--red)}
 @media (max-width:760px){
 .site-head{position:static}
 .site-head .wrap{padding-block:8px 0;row-gap:4px;flex-direction:column;align-items:stretch;padding-inline:0}
@@ -274,7 +274,7 @@ a:hover{text-decoration-color:currentColor}
 .logo .km{font-size:26px;color:var(--red)}
 nav.main a{opacity:1;color:var(--ink-2);font-weight:600;border-radius:999px;padding:7px 13px}
 nav.main a:hover{background:#F1F3F6;color:var(--ink)}
-nav.main a[aria-current="page"]{box-shadow:none;background:var(--accent-soft);color:var(--red)}
+nav.main a[aria-current]{box-shadow:none;background:var(--accent-soft);color:var(--red)}
 @media (max-width:760px){nav.main{gap:4px;padding-bottom:8px}nav.main a{padding:7px 12px}}
 .field{background:var(--field);border-block:1px solid var(--line)}
 .bib{border:0;border-radius:22px;background-image:none;box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px rgba(16,24,40,.08)}
