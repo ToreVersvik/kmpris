@@ -1,0 +1,49 @@
+# Henter besøkstall fra GoatCounter hver natt og lagrer dem i logg/trafikk.json, så agentene kan følge målet
+# om 1 000 besøkende på en måned. Krever repo-hemmeligheten GOATCOUNTER_TOKEN (API-nøkkel med bare lesetilgang).
+# Bare summer per dag og de 20 mest besøkte sidene lagres. Ingen data om enkeltbesøkende.
+name: Trafikk
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/trafikk.yml']
+permissions:
+  contents: write
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hent tall fra GoatCounter
+        env:
+          TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "GOATCOUNTER_TOKEN mangler, hopper over"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime as dt
+          tok = os.environ['TOKEN']; base = 'https://kmpris.goatcounter.com/api/v0'
+          def get(path):
+              req = urllib.request.Request(base + path, headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
+              with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+          today = dt.date.today(); start = today - dt.timedelta(days=60)
+          q = f'?start={start.isoformat()}&end={today.isoformat()}'
+          total = get('/stats/total' + q)
+          days = [{'dag': s.get('day'), 'besokende': s.get('daily')} for s in total.get('stats', [])]
+          q30 = f'?start={(today - dt.timedelta(days=30)).isoformat()}&end={today.isoformat()}&limit=20'
+          hits = get('/stats/hits' + q30)
+          sider = [{'sti': h.get('path'), 'besokende': h.get('count')} for h in hits.get('hits', [])]
+          last30 = sum(d['besokende'] or 0 for d in days if d['dag'] and d['dag'] > (today - dt.timedelta(days=30)).isoformat())
+          out = {'hentet': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'siste30dager': last30, 'maal': 1000,
+                 'dager': days, 'toppsider30': sider}
+          os.makedirs('logg', exist_ok=True)
+          json.dump(out, open('logg/trafikk.json', 'w'), ensure_ascii=False, indent=1)
+          print('Siste 30 dager:', last30)
+          PY
+      - name: Lagre
+        run: |
+          git config user.name "KmPris trafikk"; git config user.email "post@kmpris.no"
+          git add logg/trafikk.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Trafikk: oppdaterte besøkstall fra GoatCounter" && git push
