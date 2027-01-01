@@ -127,6 +127,8 @@ function specRows(sp) {
     ['Stack hæl', sp.hael_mm != null ? n1(sp.hael_mm) + ' mm' : null], ['Stack forfot', sp.forfot_mm != null ? n1(sp.forfot_mm) + ' mm' : null],
     ['Plate', sp.plate ? PLATE[sp.plate] || sp.plate : null], ['Demping', sp.demping ? DEMP[sp.demping] || sp.demping : null], ['Skum', sp.skum || null]].filter(r => r[1]);
 }
+// Sammenligningene med klikk fra Google (Search Console 30.12.2026). Lite utvalg først, se ToreVersvik/agentbyen#7.
+const SKOPARK_LENKE = new Set(['adidas-adizero-adios-pro-5-vs-on-cloudboom-strike-2', 'hoka-rocket-x-3-vs-saucony-endorphin-pro-5']);
 function pairPage(p) {
   const { a, b, kind } = p, A = a.label, B = b.label, sa = a.sp || {}, sb = b.sp || {};
   const c = CAT[a.g], same = a.g === b.g;
@@ -195,7 +197,7 @@ ${spRows}</tbody></table>
 <div class="fit"><b>Prøv før du kjøper.</b> En sko som ikke passer, er aldri billig, uansett pris per kilometer. <a href="/#velg">Slik velger du riktig sko</a>.</div>
 <div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/sko/${a.m.slug}/">Alt om ${esc(A)}</a></li><li><a href="/sko/${b.m.slug}/">Alt om ${esc(B)}</a></li>
 <li><a href="/sammenlign/?sko=${a.m.slug},${b.m.slug}" rel="nofollow">Legg til flere sko i sammenligningen</a></li></ul></div>
-</aside></div></main>`;
+${SKOPARK_LENKE.has(pairSlug(p)) ? '<p class="small">Har du en av dem? I <a href="/min-skopark/">Min skopark</a> ser du hva skoene dine faktisk koster per km.</p>\n' : ''}</aside></div></main>`;
   const slug = pairSlug(p), url = `${BASE}/sammenlign/${slug}/`;
   const desc = `${A} vs ${B}: fra ${kr(a.min, 0)} mot ${kr(b.min, 0)} kr, ${kr(a.pk, 2)} mot ${kr(b.pk, 2)} kr per km`
     + (sa.vekt_g && sb.vekt_g ? `, ${n1(sa.vekt_g)} mot ${n1(sb.vekt_g)} g` : '') + (sa.dropp_mm != null && sb.dropp_mm != null ? `, dropp ${n1(sa.dropp_mm)} mot ${n1(sb.dropp_mm)} mm` : '') + '. Se hvilken som passer deg.';
