@@ -211,7 +211,7 @@ ${SKOPARK_LENKE.has(pairSlug(p)) ? '<p class="small">Har du en av dem? I <a href
 }
 
 // Hold titler og beskrivelser innenfor det Google viser (ca. 60 og 155 tegn).
-const fitTitle = (...alts) => alts.find(x => x.length <= 60) || alts[alts.length - 1];
+const fitTitle = (...alts) => alts.find(x => x.length <= 60) || alts.slice().sort((a, b) => a.length - b.length)[0];
 const fitDesc = (d, ...cut) => { for (const c of cut) { if (d.length <= 158) break; d = d.replace(c, '').replace(/\s+$/, ''); } return d; };
 const ldJson = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const crumbs = items => ldJson({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',

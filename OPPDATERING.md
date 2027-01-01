@@ -42,6 +42,7 @@ automatisk av GitHub Pages fra `main` til https://kmpris.no.
 - `logg/forslag.md`: forslag fra leserne som er behandlet (ett per linje med dato og utfall).
 - `verktoy/sjekk.py`: kvalitetssjekk av hele siden (Playwright og node): a) interne lenker og sitemap, b) pris, levetid og kr/km på skosidene, c) canonical, tittel og beskrivelse, d) forsiden uten JavaScript, e) duplikater, f) klikkmåling ut til butikk. Skriver antall feil per test og `OK` når alt er i orden.
 - `assets/utklikk.js`: teller klikk på lenker ut til butikker og merker som anonyme hendelser i GoatCounter (`ut/<domene><sidens sti>`). Lastes på alle sider rett etter GoatCounter-skriptet. Sender ingen søkeparametre og ingenting fra Min skopark.
+- `verktoy/nettkart.py`: setter `lastmod` i nettkartet bare når innholdet på siden er endret. Fingeravtrykk og datoer ligger i `kilde/lastmod.json`. Kjøres automatisk av forhandsrender.py.
 - `verktoy/forhandsrender.py`: fyller `#app` i `index.html` med forsiden og lager `rangering/index.html` (hele rangeringen og metoden), slik at teksten står i HTML også uten JavaScript. Kjøres automatisk av bygg.py og oppdater.py og krever Playwright.
 - `kilde/statisk/`: håndskrevne sider (f.eks. `guide/`, testguidene) som kopieres inn og legges i nettkartet ved hvert bygg. Rediger dem her, ikke i `guide/`.
 - `verktoy/oppgavetekst.py`: skriver hele teksten til den planlagte oppgaven, med alle Prisjakt-adresser.

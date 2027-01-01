@@ -77,3 +77,7 @@ assert ('<link rel="canonical" href="%s">' % url) in rank
 os.makedirs(os.path.join(root, 'rangering'), exist_ok=True)
 open(os.path.join(root, 'rangering', 'index.html'), 'w', encoding='utf-8').write(rank)
 print('Forhåndsrendret: forsiden (%d kB) og /rangering/ (%d kB)' % (len(front) // 1024, len(rank) // 1024))
+
+sys.path.insert(0, os.path.join(root, 'verktoy'))
+import nettkart
+nettkart.oppdater(root)
