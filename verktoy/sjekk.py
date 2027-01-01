@@ -6,9 +6,10 @@ Testene (antall feil per test skrives ut til slutt):
   c  canonical, tittel og beskrivelse finnes, er riktige og ikke duplisert
   d  forsiden (og /rangering/) viser innhold uten JavaScript
   e  dupliserte sider eller sko (data.js, sammenligninger, innhold, sitemap)
+  f  klikk ut til butikker og merker telles som anonyme GoatCounter-hendelser (assets/utklikk.js)
   app  appen i index.html (ruter, tomme sider, mobil, JS-feil)
 """
-import os, sys, re, glob, html, json, hashlib, subprocess, collections
+import os, sys, re, glob, html, json, hashlib, subprocess, collections, threading, functools, http.server
 from playwright.sync_api import sync_playwright
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://kmpris.no/'
@@ -115,6 +116,10 @@ def statiske_tester(root):
         if mm: body[hashlib.md5(mm.group(0).encode()).hexdigest()].append(rel(fp))
     P['e'] += [f'samme innhold på {len(v)} sider: {", ".join(v[:4])}' for v in body.values() if len(v) > 1]
     P['e'] += [f'sitemap: {u} står {c} ganger' for u, c in collections.Counter(locs).items() if c > 1]
+    # f) klikkmåling: alle sider med GoatCounter skal også laste assets/utklikk.js
+    for fp in files:
+        if 'data-goatcounter=' in text[fp] and '<script src="/assets/utklikk.js" defer></script>' not in text[fp]:
+            P['f'].append(f'{rel(fp)}: laster ikke /assets/utklikk.js')
     info = f'{len(files)} sider, {len(sko)} skosider, {len(pairs)} sammenligninger, {len(locs)} adresser i sitemap'
     return P, info
 
@@ -167,11 +172,49 @@ with sync_playwright() as p:
         t = open(fp, encoding='utf-8').read()
         for bad in ['undefined', 'NaN', 'Infinity', '[object']:
             if bad in _re.sub(r'<script>.*?</script>', '', t, flags=_re.S): problems.append(f'{os.path.basename(os.path.dirname(fp))}: {bad}')
+    # f) klikkmåling i nettleseren, via en lokal webserver så stiene blir som på kmpris.no
+    class Stille(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Stille, directory=root))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://127.0.0.1:%d' % srv.server_address[1]
+    cx = b.new_context()
+    cx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())  # ingen trafikk ut, count.js stubbes
+    cx.add_init_script('window.__gc=[];window.goatcounter={count:function(o){window.__gc.push(o)}};'
+                       'addEventListener("click",function(e){e.preventDefault()});')
+    fp_ = cx.new_page()
+    def klikk(url, sel, inject=None):
+        fp_.goto(base + url); fp_.wait_for_timeout(300)
+        if inject: fp_.evaluate("h=>{var a=document.createElement('a');a.href=h;a.textContent='ut';a.id='ut-test';document.body.appendChild(a)}", inject); sel = '#ut-test'
+        fp_.evaluate('window.__gc=[]')
+        el = fp_.locator(sel).first
+        if not el.count(): return None
+        el.evaluate('e=>e.click()')
+        return fp_.evaluate('window.__gc')
+    s1 = sorted(glob.glob(os.path.join(root, 'sko', '*', 'index.html')))[0]
+    slug = os.path.basename(os.path.dirname(s1))
+    ev = klikk(f'/sko/{slug}/', 'main a[href^="http"]:not([rel~="me"])')
+    if not ev or len(ev) != 1 or ev[0].get('event') is not True or not re.fullmatch(r'ut/[a-z0-9.-]+\.[a-z]+/sko/%s/' % re.escape(slug), ev[0].get('path', '')):
+        P['f'].append(f'skoside: klikk på butikklenke ga ikke riktig hendelse: {ev}')
+    ev = klikk(f'/sko/{slug}/', 'a[href="/rangering/"]')
+    if ev != []: P['f'].append(f'skoside: intern lenke sendte hendelse: {ev}')
+    ev = klikk(f'/sko/{slug}/', 'footer a[rel~="me"]')
+    if ev != []: P['f'].append(f'skoside: lenke til egen Facebook/X sendte hendelse: {ev}')
+    ev = klikk('/', None, inject='https://www.eksempelbutikk.no/produkt/sko?ref=1')
+    fp_.evaluate("location.hash='kjop'"); fp_.evaluate('window.__gc=[]'); fp_.locator('#ut-test').evaluate('e=>e.click()')
+    ev = fp_.evaluate('window.__gc')
+    if ev != [{'path': 'ut/eksempelbutikk.no/#kjop', 'title': 'eksempelbutikk.no', 'event': True}]:
+        P['f'].append(f'forsiden #kjop: feil hendelse {ev}')
+    # Min skopark skal ikke sende noe om skoene leseren legger inn (søkeparametre, lagrede sko)
+    ev = klikk('/min-skopark/?legg=hemmelig-sko', None, inject='https://merke.example.com/x?sko=hemmelig-sko')
+    if ev != [{'path': 'ut/merke.example.com/min-skopark/', 'title': 'merke.example.com', 'event': True}]:
+        P['f'].append(f'Min skopark: feil eller for mye i hendelsen {ev}')
+    srv.shutdown()
     b.close()
 problems += ['JS-feil: ' + e for e in errs]
 P['app'] += problems
 navn = {'a': 'interne lenker', 'b': 'skosider: pris, levetid, kr/km', 'c': 'canonical, tittel, beskrivelse',
-        'd': 'forsiden uten JavaScript', 'e': 'duplikater', 'app': 'appen (index.html)'}
+        'd': 'forsiden uten JavaScript', 'e': 'duplikater', 'f': 'klikkmåling ut til butikk', 'app': 'appen (index.html)'}
 print(info)
 for k in navn: print(f'  {k} {navn[k]}: {len(P[k])} feil')
 alle = [f'[{k}] {x}' for k in navn for x in P[k]]
