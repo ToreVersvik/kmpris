@@ -102,7 +102,9 @@ var dl=$('sp-models'); dl.innerHTML=MODELS.map(function(m){return '<option value
 
 $('sp-model').addEventListener('change',function(){
   var m=findModel(this.value); if(!m||$('sp-id').value)return;
-  if(!$('sp-price').value)$('sp-price').value=m.price; $('sp-life').value=m.life;
+  // Bytter leseren modell, følger prisen med, men bare når den er fylt inn herfra.
+  var pf=$('sp-price'); if(!pf.value||pf.value===pf.dataset.auto){ pf.value=m.price; pf.dataset.auto=String(m.price); }
+  $('sp-life').value=m.life;
   $('sp-hint').textContent='Veiledende pris: '+kr(m.price,0)+' kr. Vår anslåtte levetid: '+m.life+' km ('+m.cat+'). Endre til det du faktisk betalte.';
 });
 
@@ -182,6 +184,8 @@ $('sp-import').addEventListener('change',function(){
   r.readAsText(f); this.value='';
 });
 var q=new URLSearchParams(location.search).get('legg');
+// Merk tallet når feltet åpnes, så det leseren skriver, erstatter forslaget i stedet for å legges til.
+['sp-price','sp-life','sp-km'].forEach(function(i){ $(i).addEventListener('focus',function(e){ var f=e.target; setTimeout(function(){ if(document.activeElement===f)f.select(); },0); }); });
 if(q){ for(var i=0;i<MODELS.length;i++){ if(MODELS[i].slug===q){ $('sp-model').value=MODELS[i].label; $('sp-model').dispatchEvent(new Event('change')); $('sp-price').focus(); break; } } }
 render();
 })();

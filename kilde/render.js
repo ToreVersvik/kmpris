@@ -53,13 +53,26 @@ function settle(){
   });});
 }
 function norm(t){ return t.toLowerCase().replace(/[^a-z0-9æøå+.]/g,''); }
+// Treff når hele søket eller alle ordene i det finnes i merke + modell, så «asics nimbus» finner Asics Gel-Nimbus.
+// Søk på en versjon vi ikke har («pegasus 41»): samme søk uten versjonsnummeret.
+function utenVersjon(t){ return t.trim().replace(/[\s\-]*v?\d+(\.\d+)?\s*$/i,'').trim(); }
+function andreVersjoner(){
+  var full=state.q, kort=utenVersjon(full), ut=[];
+  if(kort.length<4||kort===full.trim())return ut;
+  state.q=kort; ut=filtered(); state.q=full; return ut;
+}
+function sokTreff(s,t){
+  var hele=norm(s.brand+s.name);
+  if(hele.indexOf(norm(t))>-1)return true;
+  return t.toLowerCase().replace(/(^|\s)nb(?=\s|$)/g,'$1new balance').split(/[\s\-–\/,]+/).map(norm).filter(Boolean).every(function(o){return hele.indexOf(o)>-1;});
+}
 function filtered(){
   var q=norm(state.q);
   return SHOES.filter(function(s){
     return (state.cat==='alle'||group(s.cat)===state.cat) &&
       (state.g==='alle'||s.g===state.g||(state.g!=='U'&&(s.g==='U'||s.g==='X'))) &&
       (state.brand==='alle'||s.brand===state.brand) &&
-      (!q||norm(s.brand+s.name).indexOf(q)>-1);
+      (!q||sokTreff(s,state.q));
   }).sort(function(a,b){ return state.sort==='km' ? perKm(a)-perKm(b) : a.nok-b.nok; });
 }
 function seg(name, label, items){
@@ -80,8 +93,11 @@ function suggestHtml(none){
     '<button type="submit" class="btn">Foreslå</button></form><p class="small s-msg" id="smsg" aria-live="polite"></p></div>';
 }
 function ladderHtml(){
-  var all=filtered(), shown=all.slice(0,state.limit); setAxis(all.length?all:SHOES);
+  var all=filtered(), andre=!all.length&&state.q.trim()?andreVersjoner():[];
+  if(andre.length)all=andre;
+  var shown=all.slice(0,state.limit); setAxis(all.length?all:SHOES);
   var h='<p class="count" aria-live="polite">Viser '+shown.length+' av '+all.length+' sko'+(all.length!==SHOES.length?' (filtrert fra '+SHOES.length+')':'')+'.</p>';
+  if(andre.length)h+='<p class="small" role="status" style="padding:8px">Vi har ikke «'+esc(state.q.trim())+'». Her er '+esc(utenVersjon(state.q))+' i andre versjoner.</p>';
   h+='<div class="ladder">'+axisRow()+(shown.length?shown.map(function(s,i){return row(s,{animate:animateNext,rank:i+1});}).join(''):'<p class="small" style="padding:16px 8px">Ingen sko passer filteret. Prøv et annet merke eller fjern søket.</p>')+'</div>';
   h+=suggestHtml(!all.length);
   if(all.length>shown.length) h+='<button type="button" class="more" id="more">Vis alle '+all.length+'</button>';
