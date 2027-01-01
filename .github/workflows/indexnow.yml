@@ -4,7 +4,7 @@ name: IndexNow
 on:
   push:
     branches: [main]
-    paths: ['sitemap.xml', 'guide/**', 'sko/**', 'sammenlign/**', 'index.html']
+    paths: ['.github/workflows/indexnow.yml', 'sitemap.xml', 'guide/**', 'sko/**', 'sammenlign/**', 'index.html']
   workflow_dispatch:
 jobs:
   ping:
@@ -13,15 +13,28 @@ jobs:
       - uses: actions/checkout@v4
       - name: Vent på GitHub Pages
         run: sleep 180
+      - name: Kontroller at nøkkelfilen er ute
+        run: |
+          for i in 1 2 3 4 5 6; do
+            body=$(curl -fsS https://kmpris.no/e387d6c5a7f3f2b8ac9d324ec7d0d2a2.txt || true)
+            if [ "$body" = "e387d6c5a7f3f2b8ac9d324ec7d0d2a2" ]; then echo "Nøkkelfilen er ute"; exit 0; fi
+            echo "Venter på nøkkelfilen ($i)"; sleep 60
+          done
+          echo "Fant ikke nøkkelfilen"; exit 1
       - name: Send adressene til IndexNow
         run: |
           python3 - <<'PY'
-          import json, re, urllib.request
+          import json, re, urllib.request, urllib.error
           urls = re.findall(r'<loc>(.*?)</loc>', open('sitemap.xml', encoding='utf-8').read())
           body = json.dumps({"host": "kmpris.no", "key": "e387d6c5a7f3f2b8ac9d324ec7d0d2a2",
                              "keyLocation": "https://kmpris.no/e387d6c5a7f3f2b8ac9d324ec7d0d2a2.txt", "urlList": urls[:10000]}).encode()
-          req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
-                                       headers={'Content-Type': 'application/json; charset=utf-8'})
-          with urllib.request.urlopen(req, timeout=60) as r:
-              print('IndexNow svarte', r.status, 'for', len(urls), 'adresser')
+          ok = False
+          for ep in ('https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow', 'https://yandex.com/indexnow'):
+              req = urllib.request.Request(ep, data=body, headers={'Content-Type': 'application/json; charset=utf-8'})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      print(ep, 'svarte', r.status, 'for', len(urls), 'adresser'); ok = True
+              except urllib.error.HTTPError as e:
+                  print(ep, 'svarte', e.code, e.read()[:300])
+          raise SystemExit(0 if ok else 1)
           PY
