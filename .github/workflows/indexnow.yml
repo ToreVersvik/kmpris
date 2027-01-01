@@ -1,0 +1,27 @@
+# Varsler Bing, Yandex, Seznam og Naver (IndexNow) om alle adressene i sitemap.xml etter hver endring på main.
+# Gratis og uten konto. Nøkkelen ligger i /e387d6c5a7f3f2b8ac9d324ec7d0d2a2.txt. Google bruker ikke IndexNow, der gjelder Search Console.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['sitemap.xml', 'guide/**', 'sko/**', 'sammenlign/**', 'index.html']
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vent på GitHub Pages
+        run: sleep 180
+      - name: Send adressene til IndexNow
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          urls = re.findall(r'<loc>(.*?)</loc>', open('sitemap.xml', encoding='utf-8').read())
+          body = json.dumps({"host": "kmpris.no", "key": "e387d6c5a7f3f2b8ac9d324ec7d0d2a2",
+                             "keyLocation": "https://kmpris.no/e387d6c5a7f3f2b8ac9d324ec7d0d2a2.txt", "urlList": urls[:10000]}).encode()
+          req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
+                                       headers={'Content-Type': 'application/json; charset=utf-8'})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              print('IndexNow svarte', r.status, 'for', len(urls), 'adresser')
+          PY

@@ -231,6 +231,7 @@ function page({ title, desc, url, body, img, nav, ld }) {
 ${body}
 <footer><div class="wrap"><span>KmPris (Kilometerpris) er uavhengig og ikke tilknyttet merkene, distributørene eller butikkene som nevnes. Siden tjener ingen provisjon i dag. Hvis det endrer seg, merkes lenkene tydelig.</span>
 <span>Laget av Tore i Telemark. <a href="/#personvern">Personvern</a> · <a href="/#om">Om KmPris</a> · <a href="mailto:post@kmpris.no">post@kmpris.no</a> · Følg oss på <a href="https://www.facebook.com/kmprisno" rel="me noopener">Facebook</a> og <a href="https://x.com/KmPris_no" rel="me noopener">X</a></span>
+<span>Guider: <a href="/guide/beste-lopesko/">Beste løpesko 2027</a> · <a href="/guide/billige-lopesko/">Billige løpesko</a> · <a href="/guide/lopesko-dame/">Løpesko dame</a> · <a href="/guide/lopesko-herre/">Løpesko herre</a> · <a href="/guide/lopesko-nybegynner/">Nybegynnere</a> · <a href="/guide/terrengsko/">Terrengsko</a> · <a href="/guide/stabile-lopesko/">Stabile løpesko</a></span>
 <span>Priser sist sjekket ${esc(SITE.updated)}.</span></div></footer>
 <script data-goatcounter="https://kmpris.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script src="/assets/utklikk.js" defer></script></body></html>`;
 }
@@ -542,6 +543,107 @@ ${stab.length ? `<div class="block"><h2>Trenger du støtte?</h2>
 </aside></div></main>`;
     guide('lopesko-nybegynner', { title: 'Løpesko for nybegynnere: 10 billige valg | KmPris', name: 'Nybegynnere',
       desc: `Første løpesko? ${cheap.label} er billigst per km blant treningsskoene (${kr(cheap.pk, 2)} kr). Se de 10 billigste og hvordan du velger riktig sko.`, body });
+  }
+}
+
+// --- Vekstguider (januar 2027): sider for de store søkene «beste løpesko», «billige løpesko», «løpesko dame/herre»,
+// «terrengsko» og «stabile løpesko». Alt regnes fra data.js, ingen nye tall.
+{
+  const YEAR = 2027;
+  const typeOf = x => ({ daglig: 'Trening', stabil: 'Stabil', tempo: 'Tempo', konk: 'Konkurranse', terreng: 'Terreng' })[x.best ? x.best.cat : x.cat];
+  const mTable = (list, withType) => `<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Sko</th><th class="n">Veil. pris</th><th class="n">Levetid</th><th class="n">kr/km</th></tr></thead><tbody>${
+    list.map(x => `<tr><td><a href="/sko/${x.m.slug}/">${esc(x.label)}</a>${withType ? `<br><span class="small">${typeOf(x)}</span>` : ''}</td><td class="n">${x.approx ? 'ca. ' : ''}${kr(x.min, 0)} kr</td><td class="n">${x.km} km</td><td class="n"><b>${kr(x.pk, 2)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const sTable = rows => `<div class="tablewrap"><table class="res guide-t"><thead><tr><th>Sko</th><th class="n">Veil. pris</th><th class="n">Levetid</th><th class="n">kr/km</th></tr></thead><tbody>${
+    rows.map(s => `<tr><td><a href="/sko/${slugOf(s)}/">${esc(s.brand + ' ' + s.name)}</a><br><span class="small">${GLABEL[s.g]}</span></td><td class="n">${s.approx ? 'ca. ' : ''}${kr(s.nok, 0)} kr</td><td class="n">${lifeKm(s)} km</td><td class="n"><b>${kr(perKm(s), 2)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const note = `<p class="small">Veiledende pris (ordinær pris uten tilbud) per ${esc(PRICES_SOURCE.date)}. Levetiden er vårt anslag, justert etter lab-målinger av yttersålen der de finnes. <a href="/rangering/#metode">Slik regner KmPris</a>.</p>`;
+  const more = (skip) => `<div class="stack"><h3>Flere guider</h3><ul class="plain links">${[
+    ['beste-lopesko', `Beste løpesko ${YEAR} etter pris per km`], ['billige-lopesko', 'Billige løpesko'], ['lopesko-dame', 'Løpesko dame'],
+    ['lopesko-herre', 'Løpesko herre'], ['lopesko-nybegynner', 'Løpesko for nybegynnere'], ['stabile-lopesko', 'Stabile løpesko'],
+    ['terrengsko', 'Terrengsko'], ['levetid-lopesko', 'Hvor lenge holder løpesko?']].filter(([s]) => s !== skip)
+    .map(([s, t]) => `<li><a href="/guide/${s}/">${t}</a></li>`).join('')}<li><a href="/rangering/">Hele rangeringen</a></li></ul></div>`;
+  const shell = (crumb, h1, lede, main, skip) => `<main class="wrap">
+<p class="crumb"><a href="/">KmPris</a> › <a href="/guide/">Guider</a> › ${crumb}</p>
+<div class="stack"><h1>${h1}</h1>
+<p class="lede">${lede}</p></div>
+<div class="m-grid"><div>
+${main}
+</div>
+<aside class="m-side">${fit}
+<div class="calc"><h3>Hold telling</h3><p class="small">I <a href="/min-skopark/">Min skopark</a> kan du legge inn skoene og kilometerne dine og se hva de faktisk koster deg per km.</p></div>
+${more(skip)}
+</aside></div></main>`;
+  const all = [...INFO.values()];
+  const cls = {
+    daglig: all.filter(x => x.g === 'daglig' && x.best.cat !== 'stabil'),
+    stabil: all.filter(x => x.best.cat === 'stabil'),
+    tempo: all.filter(x => x.g === 'tempo'), konk: all.filter(x => x.g === 'konk'), terreng: all.filter(x => x.g === 'terreng') };
+  for (const k in cls) cls[k].sort((a, b) => a.pk - b.pk);
+  const CLS = [['daglig', 'Treningssko (nøytrale)', 'til rolige turer og mesteparten av treningen'], ['stabil', 'Stabile treningssko', 'for deg som vil ha litt mer støtte'],
+    ['tempo', 'Tempo- og platesko', 'til intervaller og raske økter'], ['konk', 'Konkurransesko', 'til løp og konkurranser'], ['terreng', 'Terrengsko', 'til sti, skog og fjell']];
+
+  // Beste løpesko (etter pris per km)
+  if (CLS.every(([k]) => cls[k].length >= 3)) {
+    const top = CLS.map(([k]) => cls[k][0]);
+    const main = `<div class="block"><h2>Kort fortalt</h2><ul class="plain">${CLS.map(([k, t], i) => `<li><b>${t}:</b> <a href="/sko/${top[i].m.slug}/">${esc(top[i].label)}</a>, ${kr(top[i].pk, 2)} kr/km.</li>`).join('')}</ul>
+<p class="small">«Beste» betyr her lavest pris per kilometer: veiledende pris delt på hvor mange km skoen holder. Hvilken sko som er best for deg, avgjøres av passformen.</p></div>
+${CLS.map(([k, t, d]) => `<div class="block"><h2>${t}</h2><p>De fem billigste per km ${d}.</p>${mTable(cls[k].slice(0, 5))}</div>`).join('\n')}
+${note}
+<div class="block"><h2>Hvorfor pris per km?</h2><p>En sko til 1 200 kr som holder 800 km, koster 1,50 kr per km. En sko til 900 kr som holder 400 km, koster 2,25 kr per km. Den dyreste skoen på hylla er altså ikke alltid den dyreste å løpe i. Derfor rangerer KmPris ${all.length} modeller etter hva de koster per kilometer, ikke bare etter prislappen.</p></div>`;
+    guide('beste-lopesko', { title: `Beste løpesko ${YEAR}: billigst per km i hver klasse | KmPris`, name: 'Beste løpesko',
+      desc: `Beste løpesko ${YEAR} etter pris per km: ${top[0].label} (trening), ${top[2].label} (tempo), ${top[3].label} (konkurranse) og ${top[4].label} (terreng).`,
+      body: shell('Beste løpesko', `Beste løpesko ${YEAR}: billigst per kilometer`, `Vi har regnet ut hva ${all.length} løpesko koster per kilometer, fra veiledende pris og forventet levetid. Her er de fem billigste per km i hver klasse: trening, stabil, tempo, konkurranse og terreng.`, main, 'beste-lopesko') });
+  }
+
+  // Billige løpesko (laveste veiledende pris)
+  {
+    const byPrice = all.filter(x => !x.approx).sort((a, b) => a.min - b.min || a.pk - b.pk).slice(0, 15);
+    const cheapKm = all.slice().sort((a, b) => a.pk - b.pk)[0];
+    const main = `<div class="block"><h2>Kort fortalt</h2><ul class="plain">
+<li>Lavest veiledende pris: <a href="/sko/${byPrice[0].m.slug}/">${esc(byPrice[0].label)}</a> til ${kr(byPrice[0].min, 0)} kr.</li>
+<li>Billigst per kilometer av alle ${all.length} modellene: <a href="/sko/${cheapKm.m.slug}/">${esc(cheapKm.label)}</a>, ${kr(cheapKm.pk, 2)} kr/km.</li>
+<li>Lav pris og lav pris per km er ikke alltid det samme. En billig sko som slites fort, kan koste mer per tur enn en dyrere sko som holder lenge.</li></ul></div>
+<div class="block"><h2>De 15 rimeligste løpeskoene</h2><p>Sortert etter laveste veiledende pris, med pris per km ved siden av.</p>${mTable(byPrice, true)}${note}</div>
+<div class="block"><h2>Slik får du løpesko billigere</h2><ul class="plain">
+<li><b>Kjøp fjorårsmodellen.</b> Forskjellen mellom to versjoner er som regel liten, og den eldre går ofte ned i pris når den nye kommer.</li>
+<li><b>Velg en vanlig treningssko.</b> Den tåler flest kilometer. Platesko og konkurransesko er laget for fart og koster mye mer per km.</li>
+<li><b>Bruk skoen til det den er laget for.</b> Terrengsko på asfalt og konkurransesko på rolige turer slites fortere.</li>
+<li><b>Hold telling.</b> Da ser du når skoen faktisk er slitt, og kaster den ikke for tidlig. <a href="/guide/levetid-lopesko/">Slik ser du at skoen er slitt</a>.</li></ul></div>`;
+    guide('billige-lopesko', { title: 'Billige løpesko: de rimeligste, og billigst per km | KmPris', name: 'Billige løpesko',
+      desc: `Billige løpesko: ${byPrice[0].label} har lavest veiledende pris (${kr(byPrice[0].min, 0)} kr). Se de 15 rimeligste og hvilke som koster minst per km.`,
+      body: shell('Billige løpesko', 'Billige løpesko: de rimeligste, og billigst per km', 'Leter du etter billige løpesko? Her er de 15 modellene med lavest veiledende pris, og hva de faktisk koster per kilometer når du regner med hvor lenge de holder.', main, 'billige-lopesko') });
+  }
+
+  // Løpesko dame og herre (per kjønn, laveste pris per km i hver klasse)
+  for (const [slug, G, word, crumb] of [['lopesko-dame', 'D', 'dame', 'Dame'], ['lopesko-herre', 'H', 'herre', 'Herre']]) {
+    const rows = SHOES.filter(s => (s.g === G || s.g === 'U') && !s.nopris);
+    const k5 = k => rows.filter(s => k === 'daglig' ? group(s.cat) === 'daglig' && s.cat !== 'stabil' : k === 'stabil' ? s.cat === 'stabil' : group(s.cat) === k)
+      .sort((a, b) => perKm(a) - perKm(b)).slice(0, 5);
+    const lists = CLS.map(([k]) => k5(k));
+    if (lists.some(l => l.length < 3)) continue;
+    const main = `<div class="block"><h2>Kort fortalt</h2><ul class="plain">${CLS.map(([k, t], i) => `<li><b>${t}:</b> <a href="/sko/${slugOf(lists[i][0])}/">${esc(lists[i][0].brand + ' ' + lists[i][0].name)}</a>, ${kr(perKm(lists[i][0]), 2)} kr/km.</li>`).join('')}</ul>
+<p class="small">Prisene gjelder ${word}modellen, eller unisex der skoen bare selges slik. Herre- og damemodellen av samme sko kan ha ulik pris.</p></div>
+${CLS.map(([k, t, d], i) => `<div class="block"><h2>${t} for ${word}</h2><p>De fem billigste per km ${d}.</p>${sTable(lists[i])}</div>`).join('\n')}
+${note}
+<div class="block"><h2>${crumb}modell eller herremodell?</h2><p>${G === 'D' ? 'Damemodeller er som regel litt smalere i hælen og har litt mykere demping, fordi de er laget for lettere løpere. Passer ikke damemodellen, er det helt greit å prøve herremodellen i tilsvarende størrelse, og omvendt.' : 'Herremodeller er som regel litt bredere og har litt fastere demping. Har du smal fot, kan damemodellen i tilsvarende størrelse passe bedre. Det er helt greit å velge den som passer.'}</p></div>`;
+    guide(slug, { title: `Løpesko ${word}: billigst per km i hver klasse (${YEAR}) | KmPris`, name: `Løpesko ${word}`,
+      desc: `Løpesko ${word} ${YEAR}: ${lists[0][0].brand} ${lists[0][0].name} er billigst per km blant treningsskoene (${kr(perKm(lists[0][0]), 2)} kr). Se topp 5 i hver klasse.`,
+      body: shell(crumb, `Løpesko ${word}: billigst per kilometer`, `Her er løpeskoene for ${word} som koster minst per kilometer i hver klasse, regnet fra veiledende pris og forventet levetid. ${rows.length} ${word}- og unisexmodeller er med.`, main, slug) });
+  }
+
+  // Terrengsko og stabile løpesko (topp 10)
+  for (const [slug, k, word, crumb, lede, tips] of [
+    ['terrengsko', 'terreng', 'terrengsko', 'Terrengsko', 'Terrengsko slites på andre måter enn asfaltsko: stein, røtter og grus tar på yttersålen. Her er terrengskoene som koster minst per kilometer.',
+      ['<b>Grep etter underlaget.</b> Dype knotter biter i gjørme og myk sti, men slites fort på asfalt og grus.', '<b>Stein og fjell krever mer beskyttelse.</b> En steinplate eller kraftigere overdel tåler mer.', '<b>Vinter?</b> Vanlige terrengsko er ikke piggsko. På is trenger du brodder eller sko med pigger.']],
+    ['stabile-lopesko', 'stabil', 'stabile løpesko', 'Stabile løpesko', 'Stabile løpesko har fastere materiale eller bredere plattform som skal begrense at foten ruller innover. Her er de stabile treningsskoene som koster minst per kilometer.',
+      ['<b>De fleste klarer seg med en nøytral sko.</b> Stabil sko er et alternativ hvis du har hatt vondt i knær eller legger.', '<b>Prøv i butikk.</b> Stabiliteten kjennes ulikt fra merke til merke.', '<b>Pris per km er omtrent som for nøytrale sko.</b> Stabile sko trenger ikke å være dyrere å løpe i.']]]) {
+    const list = cls[k].slice(0, 10);
+    if (list.length < 5) continue;
+    const main = `<div class="block"><h2>Kort fortalt</h2><ul class="plain"><li><a href="/sko/${list[0].m.slug}/">${esc(list[0].label)}</a> er billigst per km: ${kr(list[0].pk, 2)} kr, regnet med ${list[0].km} km levetid.</li><li>Midten av alle ${cls[k].length} ${word} ligger på ${kr(cls[k][Math.floor(cls[k].length / 2)].pk, 2)} kr/km.</li></ul></div>
+<div class="block"><h2>De 10 billigste ${word} per km</h2>${mTable(list)}${note}</div>
+<div class="block"><h2>Tenk på dette</h2><ul class="plain">${tips.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+    guide(slug, { title: `${crumb} ${YEAR}: 10 billigst per km | KmPris`, name: crumb,
+      desc: `${crumb} ${YEAR}: ${list[0].label} er billigst per km (${kr(list[0].pk, 2)} kr). Se de 10 billigste ${word} per kilometer, med veiledende pris og levetid.`,
+      body: shell(crumb, `${crumb}: billigst per kilometer`, lede, main, slug) });
   }
 }
 
