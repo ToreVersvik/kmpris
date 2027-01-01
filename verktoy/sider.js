@@ -201,8 +201,8 @@ ${spRows}</tbody></table>
     + (sa.vekt_g && sb.vekt_g ? `, ${n1(sa.vekt_g)} mot ${n1(sb.vekt_g)} g` : '') + (sa.dropp_mm != null && sb.dropp_mm != null ? `, dropp ${n1(sa.dropp_mm)} mot ${n1(sb.dropp_mm)} mm` : '') + '. Se hvilken som passer deg.';
   const descFit = fitDesc(desc, ' Se hvilken som passer deg.');
   const title = kind === 'versjon'
-    ? fitTitle(`${A} eller ${B}: forskjeller og pris | KmPris`, `${A} eller ${B}: forskjeller og pris`, `${A} eller ${B}?`, `${a.m.name} eller ${b.m.name}: forskjeller og pris | KmPris`, `${a.m.name} eller ${b.m.name}: pris per km | KmPris`, `${A} vs ${B}`)
-    : fitTitle(`${A} vs ${B}: pris, vekt og demping | KmPris`, `${A} vs ${B}: pris, vekt og demping`, `${A} vs ${B}: pris og vekt`, `${a.m.name} vs ${b.m.name}: pris per km og vekt | KmPris`, `${a.m.name} vs ${b.m.name}: pris per km | KmPris`, `${a.m.name} vs ${b.m.name}: pris per km`, `${A} vs ${B}`);
+    ? fitTitle(`${A} eller ${B}: forskjeller og pris | KmPris`, `${A} eller ${B}: forskjeller og pris`, `${A} eller ${B}?`, `${a.m.name} eller ${b.m.name}: forskjeller og pris | KmPris`, `${a.m.name} eller ${b.m.name}: forskjeller og pris`, `${a.m.name} eller ${b.m.name}: pris per km`, `${A} vs ${B}`)
+    : fitTitle(`${A} vs ${B}: pris, vekt og demping | KmPris`, `${A} vs ${B}: pris, vekt og demping`, `${A} vs ${B}: pris og vekt`, `${a.m.name} vs ${b.m.name}: pris, vekt og demping`, `${a.m.name} vs ${b.m.name}: pris og vekt`, `${A} vs ${B}`);
   fs.mkdirSync(path.join(root, 'sammenlign', slug), { recursive: true });
   fs.writeFileSync(path.join(root, 'sammenlign', slug, 'index.html'), page({ title, desc: descFit, url, body, img: a.m.slug, nav: 'cmp', ld: crumbs([['KmPris', BASE + '/'], ['Sammenlign', BASE + '/sammenlign/'], [`${A} vs ${B}`, url]]) }));
   return url;
@@ -538,7 +538,7 @@ ${stab.length ? `<div class="block"><h2>Trenger du støtte?</h2>
 <div class="calc"><h3>Hold telling</h3><p class="small">I <a href="/min-skopark/">Min skopark</a> kan du legge inn skoene og kilometerne dine og se hva de faktisk koster deg per km.</p></div>
 <div class="stack"><h3>Les mer</h3><ul class="plain links"><li><a href="/guide/levetid-lopesko/">Hvor lenge holder løpesko?</a></li><li><a href="/#velg">Slik velger du riktig sko</a></li><li><a href="/rangering/">Hele rangeringen</a></li><li><a href="/sammenlign/?sko=${list.slice(0, 4).map(x => x.m.slug).join(',')}" rel="nofollow">Sammenlign de fire billigste</a></li></ul></div>
 </aside></div></main>`;
-    guide('lopesko-nybegynner', { title: 'Løpesko for nybegynnere: billigst per km | KmPris', name: 'Nybegynnere',
+    guide('lopesko-nybegynner', { title: 'Løpesko for nybegynnere: 10 billige valg | KmPris', name: 'Nybegynnere',
       desc: `Første løpesko? ${cheap.label} er billigst per km blant treningsskoene (${kr(cheap.pk, 2)} kr). Se de 10 billigste og hvordan du velger riktig sko.`, body });
   }
 }
