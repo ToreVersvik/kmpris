@@ -209,6 +209,18 @@ with sync_playwright() as p:
     ev = klikk('/min-skopark/?legg=hemmelig-sko', None, inject='https://merke.example.com/x?sko=hemmelig-sko')
     if ev != [{'path': 'ut/merke.example.com/min-skopark/', 'title': 'merke.example.com', 'event': True}]:
         P['f'].append(f'Min skopark: feil eller for mye i hendelsen {ev}')
+    # Søket på forsiden: ordene i merke og modell kan stå hver for seg, og en ukjent versjon gir de andre versjonene
+    sp_ = b.new_context(); sp_.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort()); fp_ = sp_.new_page()
+    for sok, ventet in (('asics nimbus', 'Gel-Nimbus'), ('nb 1080', '1080'), ('pegasus 1', 'Pegasus'), ('finnesikke', None)):
+        fp_.goto('about:blank'); fp_.goto(base + '/'); fp_.fill('#fq', sok); fp_.press('#fq', 'Enter'); fp_.wait_for_timeout(250)
+        rader = fp_.locator('.ladder').inner_text()
+        if (ventet is None) != ('Ingen sko passer' in rader) or (ventet and ventet not in rader):
+            P['app'].append(f'søk «{sok}» ga feil treff')
+    # Min skopark: pris skrevet rett etter valg av modell skal erstatte forslaget, ikke legges til
+    modell = None
+    fp_.goto(base + '/min-skopark/'); modell = fp_.locator('#sp-models option').first.get_attribute('value')
+    fp_.click('#sp-model'); fp_.keyboard.type(modell); fp_.click('#sp-price'); fp_.wait_for_timeout(100); fp_.keyboard.type('1500')
+    if fp_.input_value('#sp-price') != '1500': P['app'].append('Min skopark: prisfeltet ble ' + fp_.input_value('#sp-price'))
     srv.shutdown()
     b.close()
 problems += ['JS-feil: ' + e for e in errs]
