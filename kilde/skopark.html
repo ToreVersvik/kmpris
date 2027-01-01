@@ -119,7 +119,7 @@ function card(s){
   if(!s.retired){
     h+='<div class="bar'+cls+'" role="img" aria-label="'+Math.round(pct)+' prosent av forventet levetid"><i style="width:'+pct+'%"></i></div>'+
       '<div class="shoe-meta"><span><b>'+kr(km,0)+'</b> av '+kr(s.life,0)+' km</span><span>Kjøpt for '+kr(s.price,0)+' kr</span>'+
-      (proj!=null?'<span>Blir '+kr(proj,2)+' kr/km ved '+kr(s.life,0)+' km</span>':'')+(pct>=100?'<span><b>Over forventet levetid</b></span>':'')+'</div>'+
+      (proj!=null&&pct<100?'<span>Blir '+kr(proj,2)+' kr/km ved '+kr(s.life,0)+' km</span>':'')+(pct>=100?'<span><b>Over forventet levetid</b></span>':'')+'</div>'+
       '<div class="shoe-add"><label class="sr" for="add-'+esc(s.id)+'">Legg til km</label><input id="add-'+esc(s.id)+'" type="number" min="0" step="0.1" inputmode="decimal" placeholder="+ km"><button type="button" data-act="add">Legg til km</button></div>'+
       '<div class="shoe-btns"><button type="button" data-act="edit">Endre</button><button type="button" data-act="retire">Ferdig med skoen</button><button type="button" data-act="del" class="del">Slett</button></div>';
   } else {
